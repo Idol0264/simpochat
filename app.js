@@ -17257,6 +17257,65 @@ async function renderAdminAdministratorWorkspace(
             : ""
         }
 
+        ${
+          access.can_create_official_groups ||
+          access.can_create_verified_business_accounts ||
+          access.can_delete_groups
+            ? `
+              <div class="settings-section">
+
+                <div class="section-title">
+                  Group Management
+                </div>
+
+                <div class="section-note">
+                  Manage, verify and remove groups on SimpoChat.
+                </div>
+
+                ${
+                  access.can_create_official_groups
+                    ? `
+                      <p>
+                        ✓ Verify or remove Official Group status
+                      </p>
+                    `
+                    : ""
+                }
+
+                ${
+                  access.can_create_verified_business_accounts
+                    ? `
+                      <p>
+                        ✓ Verify or remove Business Group status
+                      </p>
+                    `
+                    : ""
+                }
+
+                ${
+                  access.can_delete_groups
+                    ? `
+                      <p>
+                        ✓ Delete groups that violate SimpoChat policies
+                      </p>
+                    `
+                    : ""
+                }
+
+                <button
+                  type="button"
+                  class="settings-button"
+                  data-action="admin-section"
+                  data-section="groups"
+                >
+                  Manage Groups
+                </button>
+
+              </div>
+            `
+            : ""
+        }
+
       </div>
 
       <button
