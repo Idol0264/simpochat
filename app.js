@@ -23089,7 +23089,71 @@ case "admin-create-verified-business-group": {
 
         searchInput.addEventListener(
           "input",
-          displayActionGroups
+          async () => {
+
+            const search =
+              searchInput.value.trim();
+
+            const requestId =
+              ++groupSearchRequest;
+
+            if (!search) {
+              groups = [];
+              displayActionGroups();
+              return;
+            }
+
+            results.innerHTML = `
+              <p>
+                Searching groups...
+              </p>
+            `;
+
+            try {
+
+              const response =
+                await callSimpoAdmin(
+                  "admin_list_groups",
+                  {
+                    search
+                  }
+                );
+
+              if (
+                requestId !==
+                groupSearchRequest
+              ) {
+                return;
+              }
+
+              groups =
+                safeArray(
+                  response.groups
+                );
+
+              displayActionGroups();
+
+            } catch (error) {
+
+              if (
+                requestId !==
+                groupSearchRequest
+              ) {
+                return;
+              }
+
+              results.innerHTML = `
+                <p>
+                  ${esc(
+                    error.message ||
+                    "Unable to search groups."
+                  )}
+                </p>
+              `;
+
+            }
+
+          }
         );
 
         results.addEventListener(
