@@ -17257,6 +17257,28 @@ async function renderAdminAdministratorWorkspace(
             : ""
         }
 
+
+        <div class="settings-section">
+
+          <div class="section-title">
+            Group Management
+          </div>
+
+          <div class="section-note">
+            View and search all present SimpoChat groups.
+          </div>
+
+          <button
+            type="button"
+            class="settings-button"
+            data-action="admin-section"
+            data-section="groups"
+          >
+            View All Groups
+          </button>
+
+        </div>
+
         ${
           access.can_create_official_groups ||
           access.can_create_verified_business_accounts ||
@@ -17265,11 +17287,11 @@ async function renderAdminAdministratorWorkspace(
               <div class="settings-section">
 
                 <div class="section-title">
-                  Group Management
+                  Group Actions
                 </div>
 
                 <div class="section-note">
-                  Manage, verify and remove groups on SimpoChat.
+                  Search for a group and perform an authorized action.
                 </div>
 
                 ${
@@ -17278,9 +17300,8 @@ async function renderAdminAdministratorWorkspace(
                       <button
                         type="button"
                         class="settings-button"
-                        data-action="admin-section"
-                        data-section="groups"
-                        data-group-filter="official"
+                        data-action="admin-open-group-action"
+                        data-group-action="official"
                       >
                         Verify Official Groups
                       </button>
@@ -17294,9 +17315,8 @@ async function renderAdminAdministratorWorkspace(
                       <button
                         type="button"
                         class="settings-button"
-                        data-action="admin-section"
-                        data-section="groups"
-                        data-group-filter="verified_business"
+                        data-action="admin-open-group-action"
+                        data-group-action="business"
                       >
                         Verify Business Groups
                       </button>
@@ -17310,9 +17330,8 @@ async function renderAdminAdministratorWorkspace(
                       <button
                         type="button"
                         class="settings-button admin-delete-group-button"
-                        data-action="admin-section"
-                        data-section="groups"
-                        data-group-filter="all"
+                        data-action="admin-open-group-action"
+                        data-group-action="delete"
                       >
                         Delete Groups
                       </button>
