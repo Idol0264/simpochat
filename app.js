@@ -17765,23 +17765,6 @@ async function renderAdminSection(section) {
       const groupList =
         document.getElementById("adminGroupList");
 
-      const requestedGroupFilter =
-        window.SIMPOCHAT_ADMIN_GROUP_FILTER || "all";
-
-      const allowedGroupFilters = [
-        "all",
-        "official",
-        "verified_business",
-        "community"
-      ];
-
-      filterInput.value =
-        allowedGroupFilters.includes(requestedGroupFilter)
-          ? requestedGroupFilter
-          : "all";
-
-      delete window.SIMPOCHAT_ADMIN_GROUP_FILTER;
-
       function displayGroups() {
 
         const query = String(
