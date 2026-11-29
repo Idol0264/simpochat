@@ -23073,11 +23073,18 @@ case "admin-create-verified-business-group": {
                   `;
 
                 }).join("")
-              : `
-                <p>
-                  No matching group found.
-                </p>
-              `;
+             
+              : query
+                ? `
+                    <p>
+                      No group matching "${esc(query)}" was found.
+                    </p>
+                  `
+                : `
+                    <p>
+                      Type a group name to search all SimpoChat groups.
+                    </p>
+                  `;
         }
 
         searchInput.addEventListener(
