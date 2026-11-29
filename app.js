@@ -22874,6 +22874,310 @@ case "admin-create-verified-business-group": {
   break;
 }
 
+
+    case "admin-open-group-action": {
+
+      try {
+
+        const actionType =
+          actionTarget.dataset.groupAction;
+
+        const access = await callSimpoAdmin(
+          "admin_status"
+        );
+
+        const permitted =
+          actionType === "official"
+            ? access.can_create_official_groups
+            : actionType === "business"
+              ? access.can_create_verified_business_accounts
+              : actionType === "delete"
+                ? access.can_delete_groups
+                : false;
+
+        if (!permitted) {
+          alert(
+            "You do not have permission to perform this group action."
+          );
+          break;
+        }
+
+        const response = await callSimpoAdmin(
+          "admin_list_groups"
+        );
+
+        const groups =
+          safeArray(response.groups);
+
+        if (!groups.length) {
+          alert("No groups were found.");
+          break;
+        }
+
+        const actionTitle =
+          actionType === "official"
+            ? "Verify Official Groups"
+            : actionType === "business"
+              ? "Verify Business Groups"
+              : "Delete Groups";
+
+        modalRoot.innerHTML = `
+          <div
+            style="
+              position:fixed;
+              inset:0;
+              z-index:99999;
+              background:rgba(0,0,0,.72);
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              padding:16px;
+            "
+          >
+
+            <div
+              style="
+                width:100%;
+                max-width:460px;
+                max-height:85vh;
+                overflow:auto;
+                background:var(--panel,#fff);
+                color:var(--text,#222);
+                border-radius:18px;
+                padding:20px;
+              "
+            >
+
+              <h2>${esc(actionTitle)}</h2>
+
+              <p>
+                Search for the group you want to manage.
+              </p>
+
+              <input
+                id="adminGroupActionSearch"
+                type="search"
+                placeholder="Type group name..."
+                autocomplete="off"
+                style="
+                  width:100%;
+                  box-sizing:border-box;
+                  padding:12px;
+                  border-radius:10px;
+                  margin-bottom:14px;
+                "
+              >
+
+              <div
+                id="adminGroupActionResults"
+              ></div>
+
+              <button
+                type="button"
+                id="adminGroupActionClose"
+                class="settings-button"
+              >
+                Cancel
+              </button>
+
+            </div>
+          </div>
+        `;
+
+        const searchInput =
+          document.getElementById(
+            "adminGroupActionSearch"
+          );
+
+        const results =
+          document.getElementById(
+            "adminGroupActionResults"
+          );
+
+        function displayActionGroups() {
+
+          const query =
+            searchInput.value
+              .trim()
+              .toLowerCase();
+
+          const matches =
+            groups.filter(group =>
+              String(group.name || "")
+                .toLowerCase()
+                .includes(query)
+            );
+
+          results.innerHTML =
+            matches.length
+              ? matches.slice(0, 50).map(group => {
+
+                  const groupId =
+                    String(group.id || "");
+
+                  const groupName =
+                    String(
+                      group.name ||
+                      "Unnamed group"
+                    );
+
+                  const status =
+                    actionType === "official"
+                      ? group.is_official
+                        ? "Official group"
+                        : "Not official"
+                      : actionType === "business"
+                        ? group.is_verified_business
+                          ? "Verified Business"
+                          : "Not verified"
+                        : "Available for deletion";
+
+                  const buttonLabel =
+                    actionType === "official"
+                      ? group.is_official
+                        ? "Remove Official Status"
+                        : "Verify as Official"
+                      : actionType === "business"
+                        ? group.is_verified_business
+                          ? "Remove Business Verification"
+                          : "Verify Business"
+                        : "Select for Deletion";
+
+                  return `
+                    <div
+                      style="
+                        border:1px solid var(--border,#ddd);
+                        border-radius:12px;
+                        padding:12px;
+                        margin-bottom:10px;
+                      "
+                    >
+
+                      <strong>
+                        ${esc(groupName)}
+                      </strong>
+
+                      <p>
+                        ${esc(status)}
+                      </p>
+
+                      <button
+                        type="button"
+                        class="settings-button"
+                        data-action-group-id="${esc(groupId)}"
+                        data-action-group-name="${esc(groupName)}"
+                        data-action-group-enabled="${
+                          actionType === "official"
+                            ? !group.is_official
+                            : actionType === "business"
+                              ? !group.is_verified_business
+                              : ""
+                        }"
+                      >
+                        ${esc(buttonLabel)}
+                      </button>
+
+                    </div>
+                  `;
+
+                }).join("")
+              : `
+                <p>
+                  No matching group found.
+                </p>
+              `;
+        }
+
+        searchInput.addEventListener(
+          "input",
+          displayActionGroups
+        );
+
+        results.addEventListener(
+          "click",
+          async event => {
+
+            const button =
+              event.target.closest(
+                "[data-action-group-id]"
+              );
+
+            if (!button) {
+              return;
+            }
+
+            const groupId =
+              button.dataset.actionGroupId;
+
+            const groupName =
+              button.dataset.actionGroupName;
+
+            const enabled =
+              button.dataset.actionGroupEnabled;
+
+            modalRoot.innerHTML = "";
+
+            if (actionType === "delete") {
+
+              await handleAction(
+                "admin-delete-group",
+                {
+                  dataset: {
+                    groupId,
+                    groupName
+                  }
+                }
+              );
+
+              return;
+            }
+
+            await handleAction(
+              "admin-update-group-verification",
+              {
+                dataset: {
+                  groupId,
+                  groupName,
+                  verificationType:
+                    actionType,
+                  enabled
+                }
+              }
+            );
+
+          }
+        );
+
+        document
+          .getElementById(
+            "adminGroupActionClose"
+          )
+          .addEventListener(
+            "click",
+            () => {
+              modalRoot.innerHTML = "";
+            }
+          );
+
+        displayActionGroups();
+
+      } catch (error) {
+
+        console.error(
+          "Group action search failed:",
+          error
+        );
+
+        alert(
+          error.message ||
+          "Unable to open group action search."
+        );
+
+      }
+
+      break;
+    }
+
         
     case "admin-section": {
 
