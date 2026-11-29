@@ -22902,17 +22902,9 @@ case "admin-create-verified-business-group": {
           break;
         }
 
-        const response = await callSimpoAdmin(
-          "admin_list_groups"
-        );
 
-        const groups =
-          safeArray(response.groups);
-
-        if (!groups.length) {
-          alert("No groups were found.");
-          break;
-        }
+        let groups = [];
+        let groupSearchRequest = 0;
 
         const actionTitle =
           actionType === "official"
