@@ -22879,12 +22879,7 @@ case "admin-create-verified-business-group": {
 
       const section =
         actionTarget.dataset.section;
-
-      if (section === "groups") {
-        window.SIMPOCHAT_ADMIN_GROUP_FILTER =
-          actionTarget.dataset.groupFilter || "all";
-      }
-
+       
       const allowedSections = [
         "dashboard",
         "users",
