@@ -23391,8 +23391,6 @@ case "admin-create-verified-business-group": {
             : `"${groupName}" no longer has ${statusName} status.`
         );
 
-        await renderAdminSection("groups");
-
       } catch (error) {
 
         console.error(
@@ -23474,8 +23472,6 @@ case "admin-create-verified-business-group": {
         alert(
           `"${groupName}" has been permanently deleted.`
         );
-
-        await renderAdminSection("groups");
 
       } catch (error) {
 
