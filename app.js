@@ -8728,34 +8728,29 @@ function openGroupAdminMenu() {
       class="modal-backdrop"
       data-close
     >
-
       <div class="modal">
 
         <div class="modal-head">
-
           <div class="modal-title">
             Group Management
           </div>
 
           <button
+            type="button"
             class="close-btn"
             data-close
+            aria-label="Close"
           >
             ×
           </button>
-
         </div>
-
-        <p>
-          Manage your group:
-          <strong>${esc(group.name)}</strong>
-        </p>
 
         <div class="menu-list">
 
           <button
+            type="button"
             class="menu-item"
-            disabled
+            data-action="edit-group"
           >
             <div class="menu-icon">✎</div>
             <div>
@@ -8765,8 +8760,9 @@ function openGroupAdminMenu() {
           </button>
 
           <button
+            type="button"
             class="menu-item"
-            disabled
+            data-action="manage-group-admins"
           >
             <div class="menu-icon">♙</div>
             <div>
@@ -8776,8 +8772,9 @@ function openGroupAdminMenu() {
           </button>
 
           <button
+            type="button"
             class="menu-item"
-            disabled
+            data-action="manage-group-members"
           >
             <div class="menu-icon">♧</div>
             <div>
@@ -8789,7 +8786,6 @@ function openGroupAdminMenu() {
         </div>
 
       </div>
-
     </div>
   `;
 }
