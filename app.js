@@ -8880,40 +8880,106 @@ async function openEditGroupModal() {
           </div>
 
 
-          <div class="field">
+          <div class="field simpo-choice-field">
 
-            <label for="simpoGroupJoinMode">
+            <label>
               Who can join?
             </label>
 
-            <select
-              id="simpoGroupJoinMode"
-              name="join_mode"
-            >
+            <div class="simpo-choice-grid">
 
-              <option
-                value="open"
-                ${
-                  (group.join_mode || group.joinPolicy) !== "approval"
-                    ? "selected"
-                    : ""
-                }
-              >
-                Anyone can join
-              </option>
+              <label class="simpo-choice-card">
 
-              <option
-                value="approval"
-                ${
-                  (group.join_mode || group.joinPolicy) === "approval"
-                    ? "selected"
-                    : ""
-                }
-              >
-                Approval required
-              </option>
+                <input
+                  type="radio"
+                  name="join_mode"
+                  value="open"
+                  ${
+                    (group.join_mode || group.joinPolicy) !== "approval"
+                      ? "checked"
+                      : ""
+                  }
+                >
 
-            </select>
+                <span>
+                  Anyone can join
+                </span>
+
+              </label>
+
+
+              <label class="simpo-choice-card">
+
+                <input
+                  type="radio"
+                  name="join_mode"
+                  value="approval"
+                  ${
+                    (group.join_mode || group.joinPolicy) === "approval"
+                      ? "checked"
+                      : ""
+                  }
+                >
+
+                <span>
+                  Approval required
+                </span>
+
+              </label>
+
+            </div>
+
+          </div>
+
+
+          <div class="field simpo-choice-field">
+
+            <label>
+              Who can approve join requests?
+            </label>
+
+            <div class="simpo-choice-grid">
+
+              <label class="simpo-choice-card">
+
+                <input
+                  type="radio"
+                  name="approval_mode"
+                  value="creator"
+                  ${
+                    (group.approval_mode || group.joinApproval) !== "admins"
+                      ? "checked"
+                      : ""
+                  }
+                >
+
+                <span>
+                  Creator only
+                </span>
+
+              </label>
+
+
+              <label class="simpo-choice-card">
+
+                <input
+                  type="radio"
+                  name="approval_mode"
+                  value="admins"
+                  ${
+                    (group.approval_mode || group.joinApproval) === "admins"
+                      ? "checked"
+                      : ""
+                  }
+                >
+
+                <span>
+                  Creator and admins
+                </span>
+
+              </label>
+
+            </div>
 
           </div>
 
