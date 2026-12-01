@@ -13450,3 +13450,310 @@ body:has(.search-page) .fab {
 
   z-index: 5;
 }
+
+/* =========================================================
+   SIMPOCHAT — EDIT GROUP SCREEN
+   ========================================================= */
+
+/* Give the edit form a polished, controlled layout */
+
+.simpo-edit-group-modal {
+  padding: 0 18px 22px;
+
+  border-radius: 26px 26px 20px 20px;
+
+  scroll-behavior: smooth;
+}
+
+
+/* Sticky title and close button */
+
+.simpo-edit-group-sticky-head {
+  position: sticky;
+
+  top: 0;
+
+  z-index: 20;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  min-height: 62px;
+
+  margin: 0 -18px 20px;
+
+  padding:
+    12px
+    18px;
+
+  background: var(--surface-strong);
+
+  border-bottom:
+    1px solid
+    var(--line);
+
+  border-radius:
+    26px
+    26px
+    0
+    0;
+}
+
+
+.simpo-edit-group-sticky-head .modal-title {
+  font-size: 19px;
+
+  font-weight: 850;
+
+  line-height: 1.25;
+}
+
+
+.simpo-edit-group-sticky-head .close-btn {
+  flex-shrink: 0;
+
+  width: 42px;
+
+  height: 42px;
+
+  border-radius: 14px;
+}
+
+
+/* Form spacing */
+
+.simpo-edit-group-modal .field {
+  margin-bottom: 20px;
+}
+
+
+.simpo-edit-group-modal .field label {
+  margin-bottom: 9px;
+
+  font-size: 13px;
+
+  font-weight: 800;
+}
+
+
+.simpo-edit-group-modal .field input:not([type="file"]),
+.simpo-edit-group-modal .field select {
+  width: 100%;
+
+  min-height: 50px;
+
+  padding: 0 14px;
+
+  border-radius: 15px;
+
+  font-size: 14px;
+}
+
+
+.simpo-edit-group-modal .field small {
+  display: block;
+
+  margin-top: 7px;
+
+  color: var(--muted);
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+
+/* Photo preview */
+
+.simpo-group-photo-field {
+  margin-top: 24px;
+}
+
+
+.simpo-group-photo-preview-wrap {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 100%;
+
+  margin: 12px 0 16px;
+}
+
+
+.simpo-group-photo-preview,
+.simpo-group-photo-placeholder {
+  width: 288px;
+
+  height: 288px;
+
+  max-width: 100%;
+
+  border-radius: 22px;
+
+  border:
+    1px solid
+    var(--line);
+}
+
+
+.simpo-group-photo-preview {
+  display: block;
+
+  object-fit: cover;
+
+  background: var(--surface);
+}
+
+
+.simpo-group-photo-preview[hidden] {
+  display: none;
+}
+
+
+.simpo-group-photo-placeholder {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  color: var(--muted);
+
+  background: var(--surface);
+
+  border-style: dashed;
+}
+
+
+.simpo-group-photo-placeholder[hidden] {
+  display: none;
+}
+
+
+.simpo-group-photo-placeholder span {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 54px;
+
+  height: 54px;
+
+  border-radius: 18px;
+
+  color: white;
+
+  font-size: 30px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--accent),
+      var(--accent-2)
+    );
+}
+
+
+.simpo-group-photo-placeholder small {
+  font-size: 12px;
+}
+
+
+/* File picker */
+
+.simpo-edit-group-modal input[type="file"] {
+  display: block;
+
+  width: 100%;
+
+  min-height: 52px;
+
+  padding: 10px;
+
+  color: var(--text);
+
+  background: var(--surface);
+
+  border:
+    1px solid
+    var(--line);
+
+  border-radius: 15px;
+
+  font-size: 12px;
+}
+
+
+.simpo-edit-group-modal input[type="file"]::file-selector-button {
+  margin-right: 10px;
+
+  padding: 9px 12px;
+
+  color: var(--text);
+
+  background: var(--surface-strong);
+
+  border:
+    1px solid
+    var(--line);
+
+  border-radius: 10px;
+
+  font-weight: 700;
+}
+
+
+.simpo-photo-hint {
+  margin-top: 10px;
+
+  line-height: 1.6;
+}
+
+
+/* Save button */
+
+.simpo-edit-group-modal #simpoEditGroupForm > .primary-btn {
+  position: sticky;
+
+  bottom: 0;
+
+  z-index: 10;
+
+  width: 100%;
+
+  min-height: 52px;
+
+  margin-top: 18px;
+
+  border-radius: 16px;
+
+  box-shadow:
+    0 -8px 20px
+    var(--surface-strong);
+}
+
+
+/* Small phone screens */
+
+@media (max-width: 380px) {
+
+  .simpo-group-photo-preview,
+  .simpo-group-photo-placeholder {
+    width: 260px;
+
+    height: 260px;
+  }
+
+}
