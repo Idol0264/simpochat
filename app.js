@@ -8712,6 +8712,405 @@ function renderMemberRow(
 
 
 /* ---------------------------------------------------------
+   GROUP MANAGEMENT — SUPABASE CONNECTION
+   --------------------------------------------------------- */
+
+const SIMPOCHAT_GROUP_MANAGEMENT_URL =
+  "https://uaxxzgkvjzemsevuzlcw.supabase.co/functions/v1/simpochat-group-management";
+
+
+async function simpoGroupManagement(action, payload = {}) {
+  const sessionToken = localStorage.getItem(
+    SESSION_TOKEN_KEY
+  );
+
+  if (!sessionToken) {
+    throw new Error(
+      "Your session has expired. Please reopen SimpoChat."
+    );
+  }
+
+  const response = await fetch(
+    SIMPOCHAT_GROUP_MANAGEMENT_URL,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionToken}`
+      },
+
+      body: JSON.stringify({
+        action,
+        ...payload
+      })
+    }
+  );
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok || result.allowed !== true) {
+    throw new Error(
+      result.message ||
+      "Group management request failed."
+    );
+  }
+
+  return result;
+}
+
+
+/* ---------------------------------------------------------
+   EDIT GROUP
+   --------------------------------------------------------- */
+
+function readGroupPhotoFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      resolve("");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      resolve(String(reader.result || ""));
+    };
+
+    reader.onerror = () => {
+      reject(
+        new Error("Could not read the selected photo.")
+      );
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+
+async function openEditGroupModal() {
+  const group = getGroup(state.selectedGroup);
+
+  if (!group) {
+    alert("Group not found.");
+    return;
+  }
+
+  modalRoot.innerHTML = `
+    <div class="modal-backdrop" data-close>
+
+      <div class="modal">
+
+        <div class="modal-head">
+
+          <div class="modal-title">
+            Edit Group
+          </div>
+
+          <button
+            type="button"
+            class="close-btn"
+            data-close
+            aria-label="Close"
+          >
+            ×
+          </button>
+
+        </div>
+
+
+        <form id="simpoEditGroupForm">
+
+          <div class="field">
+
+            <label for="simpoGroupName">
+              Group name
+            </label>
+
+            <input
+              id="simpoGroupName"
+              name="name"
+              required
+              maxlength="80"
+              pattern="[^\\s]+"
+              value="${esc(group.name || "")}"
+            >
+
+            <small>
+              Use a name without spaces.
+            </small>
+
+          </div>
+
+
+          <div class="field">
+
+            <label for="simpoGroupIcon">
+              Group icon or emoji
+            </label>
+
+            <input
+              id="simpoGroupIcon"
+              name="icon"
+              maxlength="16"
+              value="${esc(group.icon || "👥")}"
+            >
+
+          </div>
+
+
+          <div class="field">
+
+            <label for="simpoGroupCategory">
+              Categories
+            </label>
+
+            <input
+              id="simpoGroupCategory"
+              name="category"
+              value="${esc(
+                safeArray(group.category).join(", ")
+              )}"
+            >
+
+            <small>
+              Separate categories with commas.
+            </small>
+
+          </div>
+
+
+          <div class="field">
+
+            <label for="simpoGroupJoinMode">
+              Who can join?
+            </label>
+
+            <select
+              id="simpoGroupJoinMode"
+              name="join_mode"
+            >
+
+              <option
+                value="open"
+                ${
+                  (group.join_mode || group.joinPolicy) !== "approval"
+                    ? "selected"
+                    : ""
+                }
+              >
+                Anyone can join
+              </option>
+
+              <option
+                value="approval"
+                ${
+                  (group.join_mode || group.joinPolicy) === "approval"
+                    ? "selected"
+                    : ""
+                }
+              >
+                Approval required
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div class="field">
+
+            <label for="simpoGroupApprovalMode">
+              Who can approve join requests?
+            </label>
+
+            <select
+              id="simpoGroupApprovalMode"
+              name="approval_mode"
+            >
+
+              <option
+                value="creator"
+                ${
+                  (group.approval_mode || group.joinApproval) !== "admins"
+                    ? "selected"
+                    : ""
+                }
+              >
+                Creator only
+              </option>
+
+              <option
+                value="admins"
+                ${
+                  (group.approval_mode || group.joinApproval) === "admins"
+                    ? "selected"
+                    : ""
+                }
+              >
+                Creator and admins
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div class="field">
+
+            <label for="simpoGroupPhoto">
+              Change group photo
+            </label>
+
+            <input
+              id="simpoGroupPhoto"
+              name="photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+            >
+
+          </div>
+
+
+          ${
+            group.photo
+              ? `
+                <label class="setting-row">
+
+                  <span class="setting-copy">
+                    <strong>
+                      Remove current group photo
+                    </strong>
+                  </span>
+
+                  <input
+                    type="checkbox"
+                    name="remove_photo"
+                    value="yes"
+                  >
+
+                </label>
+              `
+              : ""
+          }
+
+
+          <button
+            class="primary-btn"
+            type="submit"
+          >
+            Save Changes
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+  `;
+
+
+  const form = modalRoot.querySelector(
+    "#simpoEditGroupForm"
+  );
+
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const submitButton = form.querySelector(
+      'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving…";
+
+
+    try {
+      const data = new FormData(form);
+
+      const photoFile = data.get("photo");
+
+      const photoDataUrl =
+        photoFile instanceof File && photoFile.size
+          ? await readGroupPhotoFile(photoFile)
+          : "";
+
+
+      const result = await simpoGroupManagement(
+        "edit",
+        {
+          group_id: state.selectedGroup,
+
+          name: String(
+            data.get("name") || ""
+          ).trim(),
+
+          icon: String(
+            data.get("icon") || ""
+          ).trim(),
+
+          category: String(
+            data.get("category") || ""
+          )
+            .split(",")
+            .map(value => value.trim())
+            .filter(Boolean),
+
+          join_mode: String(
+            data.get("join_mode") || "open"
+          ),
+
+          approval_mode: String(
+            data.get("approval_mode") || "creator"
+          ),
+
+          photo_data_url: photoDataUrl,
+
+          remove_photo:
+            data.get("remove_photo") === "yes"
+        }
+      );
+
+
+      /* Update the local group with saved data. */
+
+      Object.assign(group, {
+        name: result.group.name,
+        icon: result.group.icon || "👥",
+        photo: result.group.photo_url || "",
+        category: safeArray(result.group.category),
+
+        join_mode: result.group.join_mode,
+        joinPolicy: result.group.join_mode,
+
+        approval_mode: result.group.approval_mode,
+        joinApproval: result.group.approval_mode
+      });
+
+
+      saveState();
+
+      modalRoot.innerHTML = "";
+
+      renderGroupProfile();
+
+    } catch (error) {
+      alert(
+        error.message ||
+        "Unable to save group changes."
+      );
+
+      submitButton.disabled = false;
+      submitButton.textContent = "Save Changes";
+    }
+
+  });
+
+}
+
+
+/* ---------------------------------------------------------
    GROUP ADMIN MENU
    --------------------------------------------------------- */
 
