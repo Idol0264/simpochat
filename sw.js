@@ -3,14 +3,14 @@
 
 "use strict";
 
-const CACHE_NAME = "simpochat-shell-v17";
+const CACHE_NAME = "simpochat-shell-v18";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./offline.html",
-  "./styles.css?v=20261127-2",
-  "./app.js?v=20261127-2",
+  "./styles.css?v=20261201-1",
+  "./app.js?v=20261201-1",
   "./manifest.webmanifest",
   "./icons/simpochat-icon-192.png",
   "./icons/simpochat-icon-512.png"
