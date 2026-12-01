@@ -24100,6 +24100,13 @@ case "admin-create-verified-business-group": {
       break;
 
 
+    case "edit-group":
+
+      openEditGroupModal();
+
+      break;
+
+        
     case "group-profile":
         
         if (
