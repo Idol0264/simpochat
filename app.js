@@ -8799,9 +8799,9 @@ async function openEditGroupModal() {
   modalRoot.innerHTML = `
     <div class="modal-backdrop" data-close>
 
-      <div class="modal">
+      <div class="modal simpo-edit-group-modal">
 
-        <div class="modal-head">
+        <div class="modal-head simpo-edit-group-sticky-head">
 
           <div class="modal-title">
             Edit Group
