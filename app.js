@@ -9103,6 +9103,24 @@ async function openEditGroupModal() {
   );
 
 
+  /* Show approval settings only when approval is required. */
+
+  const joinModeInputs = form.querySelectorAll(
+    'input[name="join_mode"]'
+  );
+
+  const approvalSettings = form.querySelector(
+    "#simpoApprovalSettings"
+  );
+
+  joinModeInputs.forEach(input => {
+    input.addEventListener("change", () => {
+      approvalSettings.hidden =
+        input.value !== "approval";
+    });
+  });
+
+   
   /* Live group photo preview */
 
   const groupPhotoInput = form.querySelector(
