@@ -8956,11 +8956,32 @@ async function openEditGroupModal() {
           </div>
 
 
-          <div class="field">
+          <div class="field simpo-group-photo-field">
 
             <label for="simpoGroupPhoto">
-              Change group photo
+              Group photo
             </label>
+
+            <div class="simpo-group-photo-preview-wrap">
+
+              <img
+                id="simpoGroupPhotoPreview"
+                class="simpo-group-photo-preview"
+                src="${esc(group.photo || "")}"
+                alt="Group photo preview"
+                ${group.photo ? "" : "hidden"}
+              >
+
+              <div
+                id="simpoGroupPhotoPlaceholder"
+                class="simpo-group-photo-placeholder"
+                ${group.photo ? "hidden" : ""}
+              >
+                <span>＋</span>
+                <small>Photo preview</small>
+              </div>
+
+            </div>
 
             <input
               id="simpoGroupPhoto"
@@ -8968,6 +8989,10 @@ async function openEditGroupModal() {
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
             >
+
+            <small class="simpo-photo-hint">
+              Preview your photo before saving. You can change it anytime.
+            </small>
 
           </div>
 
