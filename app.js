@@ -9040,6 +9040,52 @@ async function openEditGroupModal() {
   );
 
 
+  /* Live group photo preview */
+
+  const groupPhotoInput = form.querySelector(
+    "#simpoGroupPhoto"
+  );
+
+  const groupPhotoPreview = form.querySelector(
+    "#simpoGroupPhotoPreview"
+  );
+
+  const groupPhotoPlaceholder = form.querySelector(
+    "#simpoGroupPhotoPlaceholder"
+  );
+
+  groupPhotoInput.addEventListener("change", () => {
+    const file = groupPhotoInput.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      groupPhotoInput.value = "";
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+
+    groupPhotoPreview.src = previewUrl;
+    groupPhotoPreview.hidden = false;
+
+    groupPhotoPlaceholder.hidden = true;
+
+    /* A newly selected photo cancels photo removal. */
+
+    const removePhotoCheckbox = form.querySelector(
+      '[name="remove_photo"]'
+    );
+
+    if (removePhotoCheckbox) {
+      removePhotoCheckbox.checked = false;
+    }
+  });
+
+   
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
