@@ -13757,3 +13757,191 @@ body:has(.search-page) .fab {
   }
 
 }
+
+/* =========================================================
+   EDIT GROUP — MATCH PROFILE PHOTO CROP
+   ========================================================= */
+
+.simpo-group-photo-preview,
+.simpo-group-photo-placeholder {
+  width: 180px;
+
+  height: 180px;
+
+  max-width: 100%;
+
+  border-radius: 50px;
+}
+
+
+.simpo-group-photo-preview {
+  object-fit: cover;
+
+  object-position: center;
+
+  background: var(--surface);
+}
+
+
+/* Match the Group Profile avatar crop and proportions */
+
+.profile-page .profile-avatar img {
+  object-fit: cover;
+
+  object-position: center;
+}
+
+
+/* =========================================================
+   EDIT GROUP — CUSTOM JOIN SETTINGS
+   ========================================================= */
+
+.simpo-choice-grid {
+  display: grid;
+
+  grid-template-columns: 1fr;
+
+  gap: 9px;
+
+  margin-top: 10px;
+}
+
+
+.simpo-choice-card {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  min-height: 44px;
+
+  padding: 10px 13px;
+
+  border: 1px solid var(--line);
+
+  border-radius: 13px;
+
+  background: var(--surface);
+
+  color: var(--text);
+
+  font-size: 13px;
+
+  font-weight: 650;
+
+  cursor: pointer;
+}
+
+
+.simpo-choice-card:has(input:checked) {
+  border-color: var(--accent);
+
+  background:
+    color-mix(
+      in srgb,
+      var(--accent) 12%,
+      var(--surface)
+    );
+
+  box-shadow:
+    0 0 0 1px
+    color-mix(
+      in srgb,
+      var(--accent) 35%,
+      transparent
+    );
+}
+
+
+.simpo-choice-card input[type="radio"] {
+  flex: 0 0 18px;
+
+  width: 18px;
+
+  height: 18px;
+
+  margin: 0;
+
+  accent-color: var(--accent);
+}
+
+
+/* =========================================================
+   EDIT GROUP — COMPACT INPUTS AND BUTTONS
+   ========================================================= */
+
+.simpo-edit-group-modal .field input:not([type="file"]),
+.simpo-edit-group-modal .field select {
+  min-height: 44px;
+
+  height: 44px;
+
+  padding: 0 12px;
+
+  border-radius: 12px;
+
+  font-size: 13px;
+}
+
+
+.simpo-edit-group-modal input[type="file"] {
+  min-height: 44px;
+
+  padding: 7px;
+
+  border-radius: 12px;
+
+  font-size: 11px;
+}
+
+
+.simpo-edit-group-modal input[type="file"]::file-selector-button {
+  padding: 6px 9px;
+
+  margin-right: 7px;
+
+  border-radius: 8px;
+
+  font-size: 11px;
+}
+
+
+.simpo-edit-group-modal #simpoEditGroupForm > .primary-btn {
+  min-height: 44px;
+
+  height: 44px;
+
+  padding: 0 14px;
+
+  border-radius: 13px;
+
+  font-size: 13px;
+}
+
+
+/* Keep the sticky header opaque */
+
+.simpo-edit-group-sticky-head {
+  background: var(--bg);
+
+  backdrop-filter: none;
+
+  -webkit-backdrop-filter: none;
+}
+
+
+/* Small screens */
+
+@media (max-width: 380px) {
+
+  .simpo-group-photo-preview,
+  .simpo-group-photo-placeholder {
+    width: 160px;
+
+    height: 160px;
+
+    border-radius: 44px;
+  }
+
+}
