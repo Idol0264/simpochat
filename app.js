@@ -8901,12 +8901,9 @@ async function openEditGroupModal() {
                   }
                 >
 
-                <span>
-                  Anyone can join
-                </span>
+                <span>Anyone can join</span>
 
               </label>
-
 
               <label class="simpo-choice-card">
 
@@ -8921,9 +8918,7 @@ async function openEditGroupModal() {
                   }
                 >
 
-                <span>
-                  Approval required
-                </span>
+                <span>Approval required</span>
 
               </label>
 
@@ -8961,12 +8956,9 @@ async function openEditGroupModal() {
                   }
                 >
 
-                <span>
-                  Creator only
-                </span>
+                <span>Creator only</span>
 
               </label>
-
 
               <label class="simpo-choice-card">
 
@@ -8981,40 +8973,11 @@ async function openEditGroupModal() {
                   }
                 >
 
-                <span>
-                  Creator and admins
-                </span>
+                <span>Creator and admins</span>
 
               </label>
 
             </div>
-
-          </div>
-
-
-              <option
-                value="creator"
-                ${
-                  (group.approval_mode || group.joinApproval) !== "admins"
-                    ? "selected"
-                    : ""
-                }
-              >
-                Creator only
-              </option>
-
-              <option
-                value="admins"
-                ${
-                  (group.approval_mode || group.joinApproval) === "admins"
-                    ? "selected"
-                    : ""
-                }
-              >
-                Creator and admins
-              </option>
-
-            </select>
 
           </div>
 
