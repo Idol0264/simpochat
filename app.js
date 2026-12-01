@@ -8932,7 +8932,15 @@ async function openEditGroupModal() {
           </div>
 
 
-          <div class="field simpo-choice-field">
+          <div
+            class="field simpo-choice-field simpo-approval-settings"
+            id="simpoApprovalSettings"
+            ${
+              (group.join_mode || group.joinPolicy) !== "approval"
+                ? "hidden"
+                : ""
+            }
+          >
 
             <label>
               Who can approve join requests?
@@ -8983,17 +8991,6 @@ async function openEditGroupModal() {
 
           </div>
 
-
-          <div class="field">
-
-            <label for="simpoGroupApprovalMode">
-              Who can approve join requests?
-            </label>
-
-            <select
-              id="simpoGroupApprovalMode"
-              name="approval_mode"
-            >
 
               <option
                 value="creator"
