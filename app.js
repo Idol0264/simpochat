@@ -9305,6 +9305,207 @@ function openGroupAdminMenu() {
 }
 
 
+async function openGroupPeopleManager(mode = "members") {
+  const group = getGroup(state.selectedGroup);
+
+  if (!group || !isGroupAdmin(group)) {
+    alert("Only group admins can manage this group.");
+    return;
+  }
+
+  modalRoot.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">
+            ${mode === "admins" ? "Manage Admins" : "Manage Members"}
+          </div>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <p style="padding:20px;text-align:center;">
+          Loading members...
+        </p>
+      </div>
+    </div>
+  `;
+
+  try {
+    const result = await simpoGroupManagement("get", {
+      group_id: state.selectedGroup
+    });
+
+    const members = safeArray(result.group?.members);
+    const canManageAdmins = result.can_manage_admins === true;
+
+    if (mode === "admins" && !canManageAdmins) {
+      alert("Only the group creator can manage admins.");
+      openGroupAdminMenu();
+      return;
+    }
+
+    const creatorId = String(
+      result.group?.created_by ||
+      group.creatorId ||
+      ""
+    );
+
+    group.members = members.map(member => ({
+      id: member.id,
+      name: member.name || "Member",
+      avatar: member.name?.charAt(0)?.toUpperCase() || "?",
+      avatarImage: member.avatar_url || "",
+      role: member.role || "member"
+    }));
+
+    saveState();
+
+    const memberRows = members.map(member => {
+      const id = String(member.id);
+      const role = member.role || "member";
+      const creator = id === creatorId || role === "creator";
+      const me = id === String(state.currentUser.id);
+
+      let actionButton = "";
+
+      if (mode === "admins" && !creator && !me) {
+        const nextRole = role === "admin" ? "member" : "admin";
+
+        actionButton = `
+          <button
+            class="settings-button"
+            data-action="group-admin-role"
+            data-user-id="${esc(id)}"
+            data-role="${nextRole}"
+          >
+            ${role === "admin" ? "Remove admin" : "Make admin"}
+          </button>
+        `;
+      }
+
+      if (
+        mode === "members" &&
+        !creator &&
+        !me &&
+        (role !== "admin" || canManageAdmins)
+      ) {
+        actionButton = `
+          <button
+            class="settings-button"
+            data-action="group-member-remove"
+            data-user-id="${esc(id)}"
+          >
+            Remove
+          </button>
+        `;
+      }
+
+      return `
+        <div class="menu-item"
+          style="display:flex;align-items:center;gap:12px;">
+
+          <div class="menu-icon">
+            ${esc((member.name || "M").charAt(0).toUpperCase())}
+          </div>
+
+          <div style="flex:1;min-width:0;">
+            <strong>
+              ${esc(member.name || "Member")}
+              ${me ? "(You)" : ""}
+            </strong>
+            <span>
+              ${creator ? "Group creator" : role === "admin" ? "Admin" : "Member"}
+            </span>
+          </div>
+
+          ${actionButton}
+        </div>
+      `;
+    }).join("");
+
+    modalRoot.innerHTML = `
+      <div class="modal-backdrop" data-close>
+        <div class="modal">
+          <div class="modal-head">
+            <div class="modal-title">
+              ${mode === "admins" ? "Manage Admins" : "Manage Members"}
+            </div>
+            <button class="close-btn" data-close>×</button>
+          </div>
+
+          <div class="menu-list">
+            ${memberRows || "<p>No members found.</p>"}
+          </div>
+        </div>
+      </div>
+    `;
+
+  } catch (error) {
+    alert(error.message || "Unable to load group members.");
+    openGroupAdminMenu();
+  }
+}
+
+
+async function handleGroupAdminRoleChange(actionTarget) {
+  const userId = actionTarget.dataset.userId;
+  const role = actionTarget.dataset.role;
+
+  if (!userId || !["admin", "member"].includes(role)) return;
+
+  const message = role === "admin"
+    ? "Make this member a group admin?"
+    : "Remove this member's admin role?";
+
+  if (!await simpoConfirm(message)) return;
+
+  try {
+    await simpoGroupManagement("set_admin", {
+      group_id: state.selectedGroup,
+      target_user_id: userId,
+      role
+    });
+
+    await openGroupPeopleManager("admins");
+
+  } catch (error) {
+    alert(error.message || "Unable to update admin role.");
+  }
+}
+
+
+async function handleGroupMemberRemoval(actionTarget) {
+  const userId = actionTarget.dataset.userId;
+
+  if (!userId) return;
+
+  if (!await simpoConfirm("Remove this person from the group?")) {
+    return;
+  }
+
+  try {
+    await simpoGroupManagement("remove_member", {
+      group_id: state.selectedGroup,
+      target_user_id: userId
+    });
+
+    const group = getGroup(state.selectedGroup);
+
+    if (group) {
+      group.members = safeArray(group.members).filter(
+        member => String(member.id) !== String(userId)
+      );
+    }
+
+    saveState();
+
+    await openGroupPeopleManager("members");
+
+  } catch (error) {
+    alert(error.message || "Unable to remove group member.");
+  }
+}
+
+
 /* ---------------------------------------------------------
    CHAT MENU
    --------------------------------------------------------- */
