@@ -24422,6 +24422,34 @@ case "admin-create-verified-business-group": {
 
       break;
 
+
+    case "manage-group-admins":
+
+      await openGroupPeopleManager("admins");
+
+      break;
+
+
+    case "manage-group-members":
+
+      await openGroupPeopleManager("members");
+
+      break;
+
+
+    case "group-admin-role":
+
+      await handleGroupAdminRoleChange(actionTarget);
+
+      break;
+
+
+    case "group-member-remove":
+
+      await handleGroupMemberRemoval(actionTarget);
+
+      break;
+
         
     case "group-profile":
         
