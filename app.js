@@ -9390,7 +9390,7 @@ async function openGroupPeopleManager(mode = "members") {
       ) {
         actionButton = `
           <button
-            class="settings-button"
+            class="group-management-action group-management-remove"
             data-action="group-member-remove"
             data-user-id="${esc(id)}"
           >
