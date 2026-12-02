@@ -14458,3 +14458,43 @@ body:has(.search-page) .fab {
 
   z-index: 25 !important;
 }
+
+/* GROUP MANAGEMENT ACTION TEXT */
+
+.group-management-action {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.group-management-promote {
+  color: #22c55e !important;
+}
+
+.group-management-remove {
+  color: #ef4444 !important;
+}
+
+.group-management-action:hover {
+  text-decoration: underline;
+}
+
+.group-management-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
