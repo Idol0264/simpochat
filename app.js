@@ -9372,7 +9372,7 @@ async function openGroupPeopleManager(mode = "members") {
 
         actionButton = `
           <button
-            class="settings-button"
+            class="group-management-action ${role === "admin" ? "group-management-remove" : "group-management-promote"}"
             data-action="group-admin-role"
             data-user-id="${esc(id)}"
             data-role="${nextRole}"
