@@ -20729,13 +20729,13 @@ function renderSettings() {
 
   <button
     type="button"
-    class="primary-btn"
+    class="simpo-notification-toggle"
     id="simpoPushNotificationsButton"
-    style="width:100%;margin-top:12px;"
+    role="switch"
+    aria-checked="false"
+    aria-label="Phone notifications"
     disabled
-  >
-    Checking notifications...
-  </button>
+  ></button>
 
 </section>
 
