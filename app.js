@@ -10333,6 +10333,21 @@ async function initializeSimpoPushNotifications() {
           error
         );
 
+        // If saving failed, remove the newly created
+        // browser subscription so the device stays OFF.
+        if (newlyCreatedSubscription) {
+          try {
+            await newlyCreatedSubscription.unsubscribe();
+          } catch (unsubscribeError) {
+            console.error(
+              "Unable to remove failed push subscription:",
+              unsubscribeError
+            );
+          }
+
+          setPushToggle(false);
+        }
+
         status.textContent =
           error.message ||
           "Unable to set up phone notifications.";
