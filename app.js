@@ -10242,6 +10242,7 @@ async function initializeSimpoPushNotifications() {
     button.onclick = async () => {
 
       button.disabled = true;
+      let newlyCreatedSubscription = null;
 
       try {
 
