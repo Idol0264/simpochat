@@ -3440,7 +3440,9 @@ async function openGroup(id) {
       return;
 
     }
-
+     
+    await markGroupAsRead(group.id);
+     
     renderGroupChat();
 
     startGroupMessageRefresh(
