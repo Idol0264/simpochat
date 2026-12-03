@@ -10123,6 +10123,238 @@ async function temporaryChatRequest(action, payload = {}) {
   return data;
 }
 
+/* =========================================================
+   SIMPOCHAT — PHONE NOTIFICATION SETUP
+   ========================================================= */
+
+function simpoPushBase64ToBytes(base64String) {
+
+  const padding = "=".repeat(
+    (4 - base64String.length % 4) % 4
+  );
+
+  const base64 = (
+    base64String + padding
+  )
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const raw = atob(base64);
+
+  return Uint8Array.from(
+    [...raw].map(character =>
+      character.charCodeAt(0)
+    )
+  );
+
+}
+
+
+async function initializeSimpoPushNotifications() {
+
+  const button = document.getElementById(
+    "simpoPushNotificationsButton"
+  );
+
+  const status = document.getElementById(
+    "simpoPushNotificationStatus"
+  );
+
+  if (!button || !status) return;
+
+  button.disabled = true;
+
+  try {
+
+    if (
+      !("Notification" in window) ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window)
+    ) {
+
+      status.textContent =
+        "Phone notifications are not supported by this browser.";
+
+      button.textContent =
+        "Not supported";
+
+      return;
+    }
+
+
+    const keyData = await temporaryChatRequest(
+      "get_push_public_key"
+    );
+
+    window.simpoPushPublicKey =
+      keyData.public_key;
+
+
+    const registration =
+      await navigator.serviceWorker.ready;
+
+    const subscription =
+      await registration.pushManager.getSubscription();
+
+
+    if (subscription) {
+
+      await temporaryChatRequest(
+        "save_push_subscription",
+        {
+          subscription: subscription.toJSON(),
+          user_agent: navigator.userAgent
+        }
+      );
+
+      button.textContent =
+        "Turn off phone notifications";
+
+      status.textContent =
+        "Phone notifications are enabled on this device.";
+
+    } else {
+
+      button.textContent =
+        "Enable phone notifications";
+
+      status.textContent =
+        Notification.permission === "denied"
+          ? "Notifications are blocked in your browser settings."
+          : "Receive phone notifications when someone sends you a message.";
+
+    }
+
+
+    button.disabled = false;
+
+
+    button.onclick = async () => {
+
+      button.disabled = true;
+
+      try {
+
+        const currentRegistration =
+          await navigator.serviceWorker.ready;
+
+        let currentSubscription =
+          await currentRegistration.pushManager.getSubscription();
+
+
+        /* TURN NOTIFICATIONS OFF */
+
+        if (currentSubscription) {
+
+          await temporaryChatRequest(
+            "remove_push_subscription",
+            {
+              endpoint: currentSubscription.endpoint
+            }
+          );
+
+          await currentSubscription.unsubscribe();
+
+          button.textContent =
+            "Enable phone notifications";
+
+          status.textContent =
+            "Phone notifications are turned off on this device.";
+
+          return;
+        }
+
+
+        /* REQUEST PERMISSION */
+
+        const permissionPromise =
+          Notification.permission === "default"
+            ? Notification.requestPermission()
+            : Promise.resolve(Notification.permission);
+
+        const permission = await permissionPromise;
+
+
+        if (permission !== "granted") {
+
+          status.textContent =
+            "Notification permission was not granted. Check your browser settings.";
+
+          return;
+        }
+
+
+        /* CREATE PHONE SUBSCRIPTION */
+
+        const newSubscription =
+          await currentRegistration.pushManager.subscribe({
+
+            userVisibleOnly: true,
+
+            applicationServerKey:
+              simpoPushBase64ToBytes(
+                window.simpoPushPublicKey
+              )
+
+          });
+
+
+        /* SAVE SUBSCRIPTION TO SUPABASE */
+
+        await temporaryChatRequest(
+          "save_push_subscription",
+          {
+            subscription: newSubscription.toJSON(),
+            user_agent: navigator.userAgent
+          }
+        );
+
+
+        button.textContent =
+          "Turn off phone notifications";
+
+        status.textContent =
+          "Phone notifications are now enabled on this device.";
+
+
+      } catch (error) {
+
+        console.error(
+          "SimpoChat push notification setup:",
+          error
+        );
+
+        status.textContent =
+          error.message ||
+          "Unable to set up phone notifications.";
+
+      } finally {
+
+        button.disabled = false;
+
+      }
+
+    };
+
+
+  } catch (error) {
+
+    console.error(
+      "SimpoChat notification initialization:",
+      error
+    );
+
+    button.textContent =
+      "Notifications unavailable";
+
+    status.textContent =
+      error.message ||
+      "Could not connect to the notification service.";
+
+  }
+
+}
+
 
 async function syncTemporaryChatInvites() {
 
