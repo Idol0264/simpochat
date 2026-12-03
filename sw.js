@@ -3,7 +3,7 @@
 
 "use strict";
 
-const CACHE_NAME = "simpochat-shell-v18";
+const CACHE_NAME = "simpochat-shell-v19";
 
 const APP_SHELL = [
   "./",
@@ -219,4 +219,171 @@ self.addEventListener("fetch", event => {
 
     return response;
   })());
+});
+
+/* =========================================================
+   SIMPOCHAT — PHONE PUSH NOTIFICATIONS
+   ========================================================= */
+
+/* RECEIVE PUSH NOTIFICATIONS */
+
+self.addEventListener("push", event => {
+  event.waitUntil((async () => {
+
+    let payload = {};
+
+    try {
+      payload = event.data
+        ? event.data.json()
+        : {};
+    } catch (error) {
+      console.warn("Invalid SimpoChat push data:", error);
+      return;
+    }
+
+    const tag = String(payload.tag || "");
+
+    if (!tag) return;
+
+    /* CLEAR ONLY THE REQUESTED CHAT NOTIFICATION */
+
+    if (payload.type === "clear") {
+
+      const notifications =
+        await self.registration.getNotifications({
+          tag
+        });
+
+      notifications.forEach(notification => {
+        notification.close();
+      });
+
+      return;
+    }
+
+    /* DISPLAY NEW MESSAGE NOTIFICATION */
+
+    if (payload.type !== "message") return;
+
+    await self.registration.showNotification(
+      payload.title || "SimpoChat",
+      {
+        body: payload.body || "You have a new message.",
+
+        icon: new URL(
+          "./icons/simpochat-icon-192.png",
+          self.registration.scope
+        ).href,
+
+        badge: new URL(
+          "./icons/simpochat-icon-192.png",
+          self.registration.scope
+        ).href,
+
+        tag,
+
+        renotify: true,
+
+        requireInteraction: true,
+
+        data: {
+          chatType: payload.chatType,
+          chatId: payload.chatId,
+          tag
+        }
+      }
+    );
+
+  })());
+});
+
+
+/* OPEN CHAT WHEN NOTIFICATION IS CLICKED */
+
+self.addEventListener("notificationclick", event => {
+
+  const data = event.notification.data || {};
+
+  const chatType = data.chatType;
+  const chatId = data.chatId;
+
+  if (
+    !chatId ||
+    !["group", "temporary"].includes(chatType)
+  ) {
+    return;
+  }
+
+  const targetUrl = new URL(
+    "./",
+    self.registration.scope
+  );
+
+  targetUrl.searchParams.set(
+    "simpochatChatType",
+    chatType
+  );
+
+  targetUrl.searchParams.set(
+    "simpochatChatId",
+    chatId
+  );
+
+  event.waitUntil((async () => {
+
+    const windows = await self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    });
+
+    const existingWindow = windows.find(client => {
+      return new URL(client.url).origin === self.location.origin;
+    });
+
+    if (existingWindow) {
+
+      await existingWindow.focus();
+
+      existingWindow.postMessage({
+        type: "simpochat-open-notification-chat",
+        chatType,
+        chatId
+      });
+
+      return;
+    }
+
+    await self.clients.openWindow(targetUrl.href);
+
+  })());
+
+});
+
+
+/* CLEAR NOTIFICATION FROM THIS DEVICE AFTER REPLY */
+
+self.addEventListener("message", event => {
+
+  const data = event.data || {};
+
+  if (
+    data.type !== "simpochat-clear-notification" ||
+    !data.tag
+  ) {
+    return;
+  }
+
+  event.waitUntil((async () => {
+
+    const notifications =
+      await self.registration.getNotifications({
+        tag: data.tag
+      });
+
+    notifications.forEach(notification => {
+      notification.close();
+    });
+
+  })());
+
 });
