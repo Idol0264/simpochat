@@ -31147,3 +31147,54 @@ function simpoPrompt(message, defaultValue = "") {
     input.select();
   });
 }
+
+
+/* =========================================================
+   SIMPOCHAT — ANDROID PHONE BACK BUTTON
+   ========================================================= */
+
+(function installSimpoChatPhoneBack() {
+
+  // Prevent duplicate installation.
+  if (window.simpoChatBackHandlerInstalled) {
+    return;
+  }
+
+  window.simpoChatBackHandlerInstalled = true;
+
+  // Create a history entry so the first phone Back
+  // can be handled inside SimpoChat.
+  window.history.pushState(
+    { simpoChatBackGuard: true },
+    "",
+    window.location.href
+  );
+
+  window.addEventListener("popstate", async () => {
+
+    const hasOpenModal =
+      typeof modalRoot !== "undefined" &&
+      modalRoot.innerHTML.trim();
+
+    const isNotHome =
+      typeof state !== "undefined" &&
+      state.screen !== "home";
+
+    // At Home with no modal: allow normal app exit.
+    if (!hasOpenModal && !isNotHome) {
+      return;
+    }
+
+    // Close the modal or navigate to the previous screen.
+    await goBack();
+
+    // Prepare the next phone Back action.
+    window.history.pushState(
+      { simpoChatBackGuard: true },
+      "",
+      window.location.href
+    );
+
+  });
+
+})();
