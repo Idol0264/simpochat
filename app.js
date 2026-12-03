@@ -29301,50 +29301,40 @@ function openAdminMenu() {
    READ ALL UNSEEN MESSAGES
    ========================================================= */
 
-function markAllAsRead() {
+async function markAllAsRead() {
 
-  state.unseen =
-    state.unseen || {};
+  const groupIds = new Set([
+    ...Object.keys(state.unseen || {}),
+    ...safeArray(state.groups)
+      .map(group => group.id)
+      .filter(Boolean)
+  ]);
 
-
-  Object.keys(
-    state.unseen
-  ).forEach(
-    groupId => {
-
-      state.unseen[groupId] =
-        0;
-
-    }
+  // Save the read status on Supabase for every group.
+  await Promise.all(
+    [...groupIds].map(groupId =>
+      markGroupAsRead(groupId)
+    )
   );
 
+  state.unseen = state.unseen || {};
 
-  /*
-   * Also support group objects that
-   * store their unseen count directly.
-   */
+  Object.keys(state.unseen).forEach(groupId => {
+    state.unseen[groupId] = 0;
+  });
 
-  safeArray(
-    state.groups
-  ).forEach(
-    group => {
-
-      group.unseen =
-        0;
-
-      group.unseenCount =
-        0;
-
-    }
-  );
-
+  safeArray(state.groups).forEach(group => {
+    group.unseen = 0;
+    group.unseenCount = 0;
+  });
 
   saveState();
 
   modalRoot.innerHTML = "";
 
-  render();
+  await refreshUnreadCounts(true);
 
+  render();
 }
 
 
