@@ -10296,7 +10296,7 @@ async function initializeSimpoPushNotifications() {
 
         /* CREATE PHONE SUBSCRIPTION */
 
-        const newSubscription =
+        newlyCreatedSubscription =
           await currentRegistration.pushManager.subscribe({
 
             userVisibleOnly: true,
