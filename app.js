@@ -20483,6 +20483,31 @@ function renderSettings() {
 <!-- END LOCATION SETTINGS -->
 
 
+<!-- PHONE NOTIFICATIONS -->
+
+<section class="settings-section">
+
+  <div class="section-title">
+    Notifications
+  </div>
+
+  <div class="section-note" id="simpoPushNotificationStatus">
+    Receive phone notifications when someone sends you a message.
+  </div>
+
+  <button
+    type="button"
+    class="primary-btn"
+    id="simpoPushNotificationsButton"
+    style="width:100%;margin-top:12px;"
+    disabled
+  >
+    Checking notifications...
+  </button>
+
+</section>
+
+
       <!-- APPEARANCE -->
 
       <section class="settings-section">
