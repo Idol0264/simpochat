@@ -14498,3 +14498,53 @@ body:has(.search-page) .fab {
   opacity: 0.6;
   cursor: wait;
 }
+
+/* SIMPOCHAT — WHATSAPP STYLE NOTIFICATION SWITCH */
+
+.simpo-notification-toggle {
+  width: 54px;
+  height: 32px;
+  min-width: 54px;
+
+  display: block;
+  position: relative;
+
+  margin: 14px 0 0 auto;
+
+  border: 0;
+  border-radius: 999px;
+
+  background: #555;
+  cursor: pointer;
+
+  transition: background .2s ease;
+}
+
+.simpo-notification-toggle::before {
+  content: "";
+
+  position: absolute;
+  top: 3px;
+  left: 3px;
+
+  width: 26px;
+  height: 26px;
+
+  border-radius: 50%;
+  background: #fff;
+
+  transition: transform .2s ease;
+}
+
+.simpo-notification-toggle.is-on {
+  background: #25D366;
+}
+
+.simpo-notification-toggle.is-on::before {
+  transform: translateX(22px);
+}
+
+.simpo-notification-toggle:disabled {
+  opacity: .55;
+  cursor: wait;
+}
