@@ -20620,6 +20620,7 @@ function renderSettings() {
   `;
 
 initializeSimpoLocationSettings();
+initializeSimpoPushNotifications();
    
   /*
    * Theme controls
