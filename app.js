@@ -10188,9 +10188,8 @@ async function initializeSimpoPushNotifications() {
       status.textContent =
         "Phone notifications are not supported by this browser.";
 
-      button.textContent =
-        "Not supported";
-
+      setPushToggle(false);
+       
       return;
     }
 
@@ -10220,17 +10219,15 @@ async function initializeSimpoPushNotifications() {
         }
       );
 
-      button.textContent =
-        "Turn off phone notifications";
+      setPushToggle(true);
 
       status.textContent =
         "Phone notifications are enabled on this device.";
 
     } else {
 
-      button.textContent =
-        "Enable phone notifications";
-
+      setPushToggle(false);
+       
       status.textContent =
         Notification.permission === "denied"
           ? "Notifications are blocked in your browser settings."
@@ -10268,8 +10265,7 @@ async function initializeSimpoPushNotifications() {
 
           await currentSubscription.unsubscribe();
 
-          button.textContent =
-            "Enable phone notifications";
+          setPushToggle(false);
 
           status.textContent =
             "Phone notifications are turned off on this device.";
@@ -10323,8 +10319,7 @@ async function initializeSimpoPushNotifications() {
         );
 
 
-        button.textContent =
-          "Turn off phone notifications";
+        setPushToggle(true);
 
         status.textContent =
           "Phone notifications are now enabled on this device.";
@@ -10357,8 +10352,7 @@ async function initializeSimpoPushNotifications() {
       error
     );
 
-    button.textContent =
-      "Notifications unavailable";
+    setPushToggle(false);
 
     status.textContent =
       error.message ||
