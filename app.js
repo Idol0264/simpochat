@@ -10162,6 +10162,19 @@ async function initializeSimpoPushNotifications() {
 
   if (!button || !status) return;
 
+  function setPushToggle(enabled) {
+    button.setAttribute(
+      "aria-checked",
+      enabled ? "true" : "false"
+    );
+
+    button.classList.toggle(
+      "is-on",
+      enabled
+    );
+  }
+
+  setPushToggle(false);
   button.disabled = true;
 
   try {
