@@ -24856,10 +24856,13 @@ case "admin-create-verified-business-group": {
    NAVIGATION BACK
    --------------------------------------------------------- */
 
-function goBack() {
+async function goBack() {
 
   modalRoot.innerHTML = "";
-
+   
+  if (state.screen === "group-chat" && state.selectedGroup) {
+    await markGroupAsRead(state.selectedGroup);
+  }
 
   if (
     state.screen ===
