@@ -23248,6 +23248,10 @@ async function handleAction(
 
     case "home":
 
+      if (state.screen === "group-chat" && state.selectedGroup) {
+        await markGroupAsRead(state.selectedGroup);
+      }
+        
       state.screen =
         "home";
 
