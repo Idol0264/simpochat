@@ -29798,15 +29798,18 @@ async function simpoRefreshOpenGroupOnReturn() {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     simpoRefreshOpenGroupOnReturn();
+    refreshUnreadCounts(true);
   }
 });
 
 window.addEventListener("focus", () => {
   simpoRefreshOpenGroupOnReturn();
+  refreshUnreadCounts(true);
 });
 
 window.addEventListener("pageshow", () => {
   simpoRefreshOpenGroupOnReturn();
+  refreshUnreadCounts(true);
 });
 
 
