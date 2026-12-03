@@ -473,6 +473,145 @@ async function callServiceRequest(payload) {
 }
 
 
+/* =========================================================
+   SIMPOCHAT — UNREAD MESSAGE COUNTS
+   ========================================================= */
+
+let simpoUnreadRefreshPromise = null;
+let simpoUnreadLastRefresh = 0;
+
+async function markGroupAsRead(groupId) {
+  const sessionToken = localStorage.getItem(
+    SESSION_TOKEN_KEY
+  );
+
+  if (!sessionToken || !groupId) return false;
+
+  try {
+    const response = await fetch(SIMPOCHAT_ACCESS_URL, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${sessionToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "mark_group_read",
+        group_id: groupId
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.allowed) {
+      throw new Error(data.message || "Unable to update read status.");
+    }
+
+    const group = getGroup(groupId);
+
+    if (group) {
+      group.unseen = 0;
+      group.unseenCount = 0;
+    }
+
+    state.unseen = state.unseen || {};
+    state.unseen[groupId] = 0;
+
+    saveState();
+    return true;
+
+  } catch (error) {
+    console.error("SimpoChat markGroupAsRead:", error);
+    return false;
+  }
+}
+
+
+async function refreshUnreadCounts(force = false) {
+  const sessionToken = localStorage.getItem(
+    SESSION_TOKEN_KEY
+  );
+
+  if (!sessionToken) return;
+
+  if (simpoUnreadRefreshPromise) {
+    return simpoUnreadRefreshPromise;
+  }
+
+  if (
+    !force &&
+    Date.now() - simpoUnreadLastRefresh < 15000
+  ) {
+    return;
+  }
+
+  simpoUnreadLastRefresh = Date.now();
+
+  simpoUnreadRefreshPromise = (async () => {
+    try {
+      const response = await fetch(SIMPOCHAT_ACCESS_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${sessionToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "get_unread_counts"
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.allowed) {
+        throw new Error(data.message || "Unable to load unread counts.");
+      }
+
+      const counts = Array.isArray(data.unread_counts)
+        ? data.unread_counts
+        : [];
+
+      state.unseen = state.unseen || {};
+
+      let changed = false;
+
+      counts.forEach(item => {
+        const group = getGroup(item.group_id);
+        const count = Math.max(
+          0,
+          Number(item.unread_count || 0)
+        );
+
+        state.unseen[item.group_id] = count;
+
+        if (group) {
+          if (Number(group.unseen || 0) !== count) {
+            changed = true;
+          }
+
+          group.unseen = count;
+          group.unseenCount = count;
+        }
+      });
+
+      saveState();
+
+      if (
+        changed &&
+        ["home", "starred", "archived"].includes(state.screen)
+      ) {
+        render();
+      }
+
+    } catch (error) {
+      console.error("SimpoChat refreshUnreadCounts:", error);
+    } finally {
+      simpoUnreadRefreshPromise = null;
+    }
+  })();
+
+  return simpoUnreadRefreshPromise;
+}
+
+
 /* ---------------------------------------------------------
    SIMPOCHAT — LIVEKIT CALL SCREEN
    --------------------------------------------------------- */
