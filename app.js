@@ -25135,12 +25135,13 @@ async function goBack() {
     );
   }
 
-  // Group chat → Group profile.
+  // Group chat or group profile → Home.
   if (
-    state.screen === "group-chat"
+    state.screen === "group-chat" ||
+    state.screen === "group-profile"
   ) {
 
-    state.screen = "group-profile";
+    state.screen = "home";
 
   }
 
