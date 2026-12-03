@@ -2471,6 +2471,8 @@ function renderHome() {
   `;
 
   bindGroupCards();
+   
+  refreshUnreadCounts();
 }
 
 
