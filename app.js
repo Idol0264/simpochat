@@ -10346,6 +10346,7 @@ async function initializeSimpoPushNotifications() {
           }
 
           setPushToggle(false);
+        button.disabled = false;
         }
 
         status.textContent =
