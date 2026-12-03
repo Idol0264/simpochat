@@ -25116,83 +25116,58 @@ case "admin-create-verified-business-group": {
 
 async function goBack() {
 
-  modalRoot.innerHTML = "";
-   
-  if (state.screen === "group-chat" && state.selectedGroup) {
-    await markGroupAsRead(state.selectedGroup);
-  }
-
+  // Close an open in-app modal first.
   if (
-    state.screen ===
-    "group-chat"
+    typeof modalRoot !== "undefined" &&
+    modalRoot.innerHTML.trim()
+  ) {
+    modalRoot.innerHTML = "";
+    return;
+  }
+
+  // Mark group messages as read before leaving.
+  if (
+    state.screen === "group-chat" &&
+    state.selectedGroup
+  ) {
+    await markGroupAsRead(
+      state.selectedGroup
+    );
+  }
+
+  // Group chat → Group profile.
+  if (
+    state.screen === "group-chat"
   ) {
 
-    state.screen =
-      "home";
+    state.screen = "group-profile";
 
   }
 
-
+  // Group profile → Home.
   else if (
-     state.screen ===
-     "group-profile"
-  ) {
-     
-     state.screen =
-        "group-chat";
-  }
-
-
-  else if (
-    state.screen ===
-    "new-group"
+    state.screen === "group-profile"
   ) {
 
-    state.screen =
-      "home";
+    state.screen = "home";
 
   }
 
-
-  else if (
-    state.screen ===
-    "search"
-  ) {
-
-    state.screen =
-      "home";
-
-  }
-
-
-  else if (
-    state.screen ===
-    "settings"
-  ) {
-
-    state.screen =
-      "home";
-
-  }
-
-
+  // Other screens → Previous screen.
   else {
 
     state.screen =
-      "home";
+      state.previousScreen &&
+      state.previousScreen !== state.screen
+        ? state.previousScreen
+        : "home";
 
   }
 
-
-  state.selectionMode =
-    false;
-
-  state.selectedItems =
-    [];
-
+  state.selectionMode = false;
+  state.selectedItems = [];
 
   saveState();
-
   render();
 }
 
