@@ -7184,7 +7184,7 @@ function attachMessageLongPress() {
 /* ---------------------------------------------------------
    SEND MESSAGE
    --------------------------------------------------------- */
-
+const groupTextSendLocks = new Set();
 async function sendMessage() {
    
 if (state.screen === "temporary-chat") {
@@ -7224,6 +7224,11 @@ if (messagesBox) {
 
   const text = input.value.trim();
   if (!text) return;
+
+  // Prevent a second send while this group is sending.
+  if (groupTextSendLocks.has(group.id)) return;
+
+  groupTextSendLocks.add(group.id);
 
   const replyTo = pendingReplyMessageId || null;
 
