@@ -7265,6 +7265,7 @@ if (messagesBox) {
       body: JSON.stringify({
         action: "send_message",
         group_id: group.id,
+        client_message_id: pendingId,
         text,
         reply_to: replyTo
       })
