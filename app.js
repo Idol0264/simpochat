@@ -7316,6 +7316,11 @@ if (messagesBox) {
 
     saveState();
     renderGroupChat();
+
+  } finally {
+
+    groupTextSendLocks.delete(group.id);
+
   }
 }
 
