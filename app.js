@@ -10314,7 +10314,7 @@ async function initializeSimpoPushNotifications() {
         await temporaryChatRequest(
           "save_push_subscription",
           {
-            subscription: newSubscription.toJSON(),
+            subscription: newlyCreatedSubscription.toJSON(),
             user_agent: navigator.userAgent
           }
         );
