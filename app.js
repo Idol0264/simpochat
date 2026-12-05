@@ -8145,6 +8145,7 @@ let simpoVoiceRecorder = null;
 let simpoVoiceChunks = [];
 let simpoVoiceStartedAt = 0;
 let simpoVoiceRecording = false;
+let simpoVoiceProcessing = false;
 
 let simpoVoiceCancelled = false;
 
