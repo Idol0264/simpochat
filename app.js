@@ -8540,6 +8540,8 @@ simpoVoiceRecorder.onstop = async () => {
           );
         }
       }
+
+      simpoVoiceProcessing = false;
     };
 
     simpoVoiceRecorder.start();
