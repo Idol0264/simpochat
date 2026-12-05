@@ -7627,6 +7627,10 @@ async function simpoRetryFailedTemporaryChatTexts(
 
 
 async function createTemporaryVoiceMessage() {
+  if (simpoVoiceProcessing) {
+    return;
+  }
+   
   const conversationId = state.selectedTemporaryChatId;
   const sessionToken = localStorage.getItem(SESSION_TOKEN_KEY);
 
@@ -8232,6 +8236,10 @@ function showSimpoVoiceFirstTip() {
 }
 
 async function createVoiceMessage() {
+  if (simpoVoiceProcessing) {
+    return;
+  }
+   
   const group = getGroup(state.selectedGroup);
   const sessionToken = localStorage.getItem(SESSION_TOKEN_KEY);
 
