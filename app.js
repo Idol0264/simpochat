@@ -7737,10 +7737,10 @@ simpoVoiceRecorder.onstop = async () => {
         alert("Voice messages can be up to 3 minutes long.");
         return;
       }
-
-      const audioBlob = new Blob(simpoVoiceChunks, {
-        type: simpoVoiceRecorder.mimeType || "audio/webm"
-      });
+   
+   const audioBlob = new Blob(recordedChunks, {
+      type: recordedMimeType
+   });
 
       if (audioBlob.size > 10 * 1024 * 1024) {
         alert("This recording is too large. Please record a shorter message.");
