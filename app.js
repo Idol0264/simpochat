@@ -7731,11 +7731,13 @@ if (simpoVoiceCancelled) {
 
       if (!recordedChunks.length) {
         alert("No audio was recorded. Please try again.");
+         simpoVoiceProcessing = false;
         return;
       }
 
       if (durationSeconds > 180) {
         alert("Voice messages can be up to 3 minutes long.");
+         simpoVoiceProcessing = false;
         return;
       }
    
