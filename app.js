@@ -7707,10 +7707,16 @@ async function createTemporaryVoiceMessage() {
       alert("Recording failed. Please try again.");
     };
 
-    simpoVoiceRecorder.onstop = async () => {
-      simpoVoiceRecording = false;
-      stream.getTracks().forEach(track => track.stop());
-      resetSimpoVoiceButtons();
+simpoVoiceRecorder.onstop = async () => {
+  simpoVoiceProcessing = true;
+
+  const recordedChunks = [...simpoVoiceChunks];
+  const recordedStartedAt = simpoVoiceStartedAt;
+  const recordedMimeType = simpoVoiceRecorder?.mimeType || "audio/webm";
+
+  simpoVoiceRecording = false;
+  stream.getTracks().forEach(track => track.stop());
+  resetSimpoVoiceButtons();
 
       if (simpoVoiceCancelled) {
         simpoVoiceCancelled = false;
