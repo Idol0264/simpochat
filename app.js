@@ -7725,10 +7725,10 @@ simpoVoiceRecorder.onstop = async () => {
       }
 
       const durationSeconds = Math.round(
-        (Date.now() - simpoVoiceStartedAt) / 1000
+        (Date.now() - recordedStartedAt) / 1000
       );
 
-      if (!simpoVoiceChunks.length) {
+      if (!recordedChunks.length) {
         alert("No audio was recorded. Please try again.");
         return;
       }
