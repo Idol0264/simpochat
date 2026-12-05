@@ -7747,6 +7747,7 @@ if (simpoVoiceCancelled) {
 
       if (audioBlob.size > 10 * 1024 * 1024) {
         alert("This recording is too large. Please record a shorter message.");
+         simpoVoiceProcessing = false;
         return;
       }
 
@@ -7761,6 +7762,7 @@ if (simpoVoiceCancelled) {
         console.error("Temporary audio storage failed:", storageError);
         alert("Unable to save this recording for retry.");
         URL.revokeObjectURL(localAudioUrl);
+         simpoVoiceProcessing = false;
         return;
       }
 
