@@ -8345,6 +8345,14 @@ if (attachmentButton) {
     };
 
 simpoVoiceRecorder.onstop = async () => {
+  simpoVoiceProcessing = true;
+
+  const recordedChunks = [...simpoVoiceChunks];
+  const recordedStartedAt = simpoVoiceStartedAt;
+  const recordedMimeType =
+    simpoVoiceRecorder?.mimeType || "audio/webm";
+
+  simpoVoiceChunks = [];
   simpoVoiceRecording = false;
 
   stream.getTracks().forEach(track => track.stop());
@@ -8354,31 +8362,35 @@ simpoVoiceRecorder.onstop = async () => {
   if (simpoVoiceCancelled) {
     simpoVoiceCancelled = false;
     simpoVoiceChunks = [];
+    simpoVoiceProcessing = false;
     return;
   }
 
-      const durationSeconds = Math.round(
-        (Date.now() - simpoVoiceStartedAt) / 1000
-      );
+  const durationSeconds = Math.round(
+    (Date.now() - recordedStartedAt) / 1000
+  );
 
-      if (!simpoVoiceChunks.length) {
-        alert("No audio was recorded. Please try again.");
-        return;
-      }
+  if (!recordedChunks.length) {
+    alert("No audio was recorded. Please try again.");
+    simpoVoiceProcessing = false;
+    return;
+  }
 
-      if (durationSeconds > 180) {
-        alert("Voice messages can be up to 3 minutes long.");
-        return;
-      }
+  if (durationSeconds > 180) {
+    alert("Voice messages can be up to 3 minutes long.");
+    simpoVoiceProcessing = false;
+    return;
+  }
 
-      const audioBlob = new Blob(simpoVoiceChunks, {
-        type: simpoVoiceRecorder.mimeType || "audio/webm"
-      });
+  const audioBlob = new Blob(recordedChunks, {
+    type: recordedMimeType
+  });
 
-      if (audioBlob.size > 10 * 1024 * 1024) {
-        alert("This recording is too large. Please record a shorter message.");
-        return;
-      }
+  if (audioBlob.size > 10 * 1024 * 1024) {
+    alert("This recording is too large. Please record a shorter message.");
+    simpoVoiceProcessing = false;
+    return;
+  }
 
       const pendingVoiceId = uid("voice-pending");
       let localAudioUrl = "";
