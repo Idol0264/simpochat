@@ -7700,12 +7700,15 @@ async function createTemporaryVoiceMessage() {
       }
     };
 
-    simpoVoiceRecorder.onerror = () => {
-      simpoVoiceRecording = false;
-      stream.getTracks().forEach(track => track.stop());
-      resetSimpoVoiceButtons();
-      alert("Recording failed. Please try again.");
-    };
+simpoVoiceRecorder.onerror = () => {
+  simpoVoiceRecording = false;
+  simpoVoiceChunks = [];
+  simpoVoiceCancelled = false;
+  simpoVoiceProcessing = false;
+  stream.getTracks().forEach(track => track.stop());
+  resetSimpoVoiceButtons();
+  alert("Recording failed. Please try again.");
+};
 
 simpoVoiceRecorder.onstop = async () => {
   simpoVoiceProcessing = true;
