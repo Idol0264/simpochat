@@ -4758,7 +4758,8 @@ state.messages[groupId] = [
     localMessage =>
       !serverMessages.some(
         serverMessage =>
-          serverMessage.id === localMessage.id
+          serverMessage.id === localMessage.id ||
+          serverMessage.clientMessageId === localMessage.id
       )
   )
 ];
