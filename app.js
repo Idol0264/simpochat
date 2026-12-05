@@ -8306,11 +8306,12 @@ async function createVoiceMessage() {
       }
     }
 
-    simpoVoiceChunks = [];
+simpoVoiceChunks = [];
+simpoVoiceCancelled = false;
 
-    simpoVoiceRecorder = mimeType
-      ? new MediaRecorder(stream, { mimeType })
-      : new MediaRecorder(stream);
+simpoVoiceRecorder = mimeType
+  ? new MediaRecorder(stream, { mimeType })
+  : new MediaRecorder(stream);
 
     simpoVoiceStartedAt = Date.now();
     simpoVoiceRecording = true;
