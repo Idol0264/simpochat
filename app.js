@@ -7871,6 +7871,7 @@ if (simpoVoiceCancelled) {
           renderTemporaryChat(conversationId);
         }
       }
+    simpoVoiceProcessing = false;
     };
 
     simpoVoiceRecorder.start();
