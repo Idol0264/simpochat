@@ -7718,11 +7718,12 @@ simpoVoiceRecorder.onstop = async () => {
   stream.getTracks().forEach(track => track.stop());
   resetSimpoVoiceButtons();
 
-      if (simpoVoiceCancelled) {
-        simpoVoiceCancelled = false;
-        simpoVoiceChunks = [];
-        return;
-      }
+if (simpoVoiceCancelled) {
+  simpoVoiceCancelled = false;
+  simpoVoiceChunks = [];
+  simpoVoiceProcessing = false;
+  return;
+}
 
       const durationSeconds = Math.round(
         (Date.now() - recordedStartedAt) / 1000
