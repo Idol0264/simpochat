@@ -7678,13 +7678,23 @@ async function createTemporaryVoiceMessage() {
       }
     }
 
-    simpoVoiceChunks = [];
-    simpoVoiceCancelled = false;
-    simpoVoiceRecorder = mimeType
-      ? new MediaRecorder(stream, { mimeType })
-      : new MediaRecorder(stream);
+    const voiceSession = {
+      recorder: mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream),
+      chunks: [],
+      startedAt: Date.now(),
+      cancelled: false,
+      stream,
+      conversationId
+    };
 
-    simpoVoiceStartedAt = Date.now();
+    simpoActiveVoiceSession = voiceSession;
+
+    simpoVoiceRecorder = voiceSession.recorder;
+    simpoVoiceChunks = voiceSession.chunks;
+    simpoVoiceStartedAt = voiceSession.startedAt;
+    simpoVoiceCancelled = false;
     simpoVoiceRecording = true;
 
     const voiceButton = document.querySelector(
