@@ -7638,11 +7638,10 @@ async function createTemporaryVoiceMessage() {
 
   // Tap the microphone again to stop and send.
   if (
-    simpoVoiceRecording &&
-    simpoVoiceRecorder &&
-    simpoVoiceRecorder.state === "recording"
+    simpoActiveVoiceSession?.recorder &&
+    simpoActiveVoiceSession.recorder.state === "recording"
   ) {
-    simpoVoiceRecorder.stop();
+    simpoActiveVoiceSession.recorder.stop();
     return;
   }
 
