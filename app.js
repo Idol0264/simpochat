@@ -7652,10 +7652,17 @@ async function createTemporaryVoiceMessage() {
     return;
   }
 
+  if (simpoVoiceStarting) {
+    return;
+  }
+
+  simpoVoiceStarting = true;
+
   let stream;
 
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    simpoVoiceStarting = false;
 
     const mimeOptions = [
       "audio/webm;codecs=opus",
