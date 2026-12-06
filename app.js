@@ -8194,6 +8194,31 @@ function resetSimpoVoiceButtons() {
 }
 
 function cancelVoiceMessageRecording() {
+  const session = simpoActiveVoiceSession;
+
+  if (session) {
+    if (
+      !session.recorder ||
+      session.recorder.state === "inactive"
+    ) {
+      return;
+    }
+
+    session.cancelled = true;
+    session.chunks = [];
+
+    if (simpoActiveVoiceSession === session) {
+      simpoVoiceCancelled = true;
+      simpoVoiceChunks = [];
+      resetSimpoVoiceButtons();
+    }
+
+    session.recorder.stop();
+    return;
+  }
+
+  // Backward-compatible fallback until both recording
+  // functions are converted to independent sessions.
   if (
     !simpoVoiceRecording ||
     !simpoVoiceRecorder ||
