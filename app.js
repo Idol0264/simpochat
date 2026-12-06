@@ -8165,8 +8165,11 @@ let simpoVoiceChunks = [];
 let simpoVoiceStartedAt = 0;
 let simpoVoiceRecording = false;
 let simpoVoiceProcessing = false;
-
 let simpoVoiceCancelled = false;
+
+// Independent voice recording sessions
+let simpoActiveVoiceSession = null;
+let simpoVoiceStarting = false;
 
 function resetSimpoVoiceButtons() {
   const voiceButton = document.querySelector(
