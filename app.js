@@ -8193,42 +8193,37 @@ function resetSimpoVoiceButtons() {
 function cancelVoiceMessageRecording() {
   const session = simpoActiveVoiceSession;
 
-  if (session) {
-    if (
-      !session.recorder ||
-      session.recorder.state === "inactive"
-    ) {
-      return;
-    }
-
-    session.cancelled = true;
-    session.chunks = [];
-
-    if (simpoActiveVoiceSession === session) {
-      simpoVoiceCancelled = true;
-      simpoVoiceChunks = [];
-      resetSimpoVoiceButtons();
-    }
-
-    session.recorder.stop();
+  if (!session) {
     return;
   }
 
-  // Backward-compatible fallback until both recording
-  // functions are converted to independent sessions.
   if (
-    !simpoVoiceRecording ||
-    !simpoVoiceRecorder ||
-    simpoVoiceRecorder.state === "inactive"
+    !session.recorder ||
+    session.recorder.state === "inactive"
   ) {
     return;
   }
 
-  simpoVoiceCancelled = true;
-  simpoVoiceChunks = [];
+  // Cancel only this recording session.
+  session.cancelled = true;
+  session.chunks.length = 0;
 
-  resetSimpoVoiceButtons();
-  simpoVoiceRecorder.stop();
+  // Reset controls only if this is still the active recording.
+  if (simpoActiveVoiceSession === session) {
+    simpoActiveVoiceSession = null;
+    simpoVoiceRecording = false;
+    simpoVoiceCancelled = false;
+    simpoVoiceChunks = [];
+    simpoVoiceRecorder = null;
+    resetSimpoVoiceButtons();
+  }
+
+  // Stop the microphone and discard this recording.
+  session.recorder.stop();
+
+  if (session.stream) {
+    session.stream.getTracks().forEach(track => track.stop());
+  }
 }
 
 function showSimpoVoiceFirstTip() {
