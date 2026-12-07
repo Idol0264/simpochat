@@ -10663,7 +10663,8 @@ async function loadTemporaryChatMessages(conversationId) {
     ...serverMessages,
     ...localMessages.filter(local =>
       !serverMessages.some(server =>
-        server.id === local.id
+         server.id === local.id ||
+         server.clientMessageId === local.id
       )
     )
   ].sort((a, b) =>
