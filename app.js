@@ -10622,8 +10622,9 @@ async function loadTemporaryChatMessages(conversationId) {
         ) || null
       : null;
 
-    return {
+   return {
       id: message.id,
+      clientMessageId: message.client_message_id || null,
       member: message.sender_id,
       sender: message.sender || null,
       text: message.body || message.text || "",
