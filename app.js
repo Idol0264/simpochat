@@ -8353,73 +8353,90 @@ async function createVoiceMessage() {
       }
     }
 
-simpoVoiceChunks = [];
-simpoVoiceCancelled = false;
+    const voiceSession = {
+      recorder: mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream),
+      chunks: [],
+      startedAt: Date.now(),
+      cancelled: false,
+      stream,
+      groupId: group.id
+    };
 
-simpoVoiceRecorder = mimeType
-  ? new MediaRecorder(stream, { mimeType })
-  : new MediaRecorder(stream);
+    simpoActiveVoiceSession = voiceSession;
 
-    simpoVoiceStartedAt = Date.now();
+    simpoVoiceRecorder = voiceSession.recorder;
+    simpoVoiceChunks = voiceSession.chunks;
+    simpoVoiceStartedAt = voiceSession.startedAt;
+    simpoVoiceCancelled = false;
     simpoVoiceRecording = true;
 
-const voiceButton = document.querySelector(
-  '.composer-btn[data-action="voice-message"]'
-);
+    const voiceButton = document.querySelector(
+      '.composer-btn[data-action="voice-message"]'
+    );
 
-if (voiceButton) {
-  voiceButton.classList.add("is-recording");
-  voiceButton.textContent = "🔴";
-  voiceButton.setAttribute("aria-label", "Stop and send voice message");
-}
+    if (voiceButton) {
+      voiceButton.classList.add("is-recording");
+      voiceButton.textContent = "🔴";
+      voiceButton.setAttribute("aria-label", "Stop and send voice message");
+    }
 
-const attachmentButton = document.querySelector(
-  '.composer-btn[data-action="attachment"]'
-);
+    const attachmentButton = document.querySelector(
+      '.composer-btn[data-action="attachment"]'
+    );
 
-if (attachmentButton) {
-  attachmentButton.dataset.action = "cancel-voice-recording";
-  attachmentButton.textContent = "×";
-  attachmentButton.setAttribute("aria-label", "Cancel voice recording");
-}
-     
-    simpoVoiceRecorder.ondataavailable = event => {
-      if (event.data && event.data.size > 0) {
-        simpoVoiceChunks.push(event.data);
+    if (attachmentButton) {
+      attachmentButton.dataset.action = "cancel-voice-recording";
+      attachmentButton.textContent = "×";
+      attachmentButton.setAttribute("aria-label", "Cancel voice recording");
+    }
+
+    voiceSession.recorder.ondataavailable = event => {
+      if (event.data?.size > 0) {
+        voiceSession.chunks.push(event.data);
       }
     };
 
-simpoVoiceRecorder.onerror = () => {
-  simpoVoiceRecording = false;
-  simpoVoiceChunks = [];
-  simpoVoiceCancelled = false;
-  simpoVoiceProcessing = false;
-  stream.getTracks().forEach(track => track.stop());
-  resetSimpoVoiceButtons();
-  alert("Recording failed. Please try again.");
-};
+    voiceSession.recorder.onerror = () => {
+      voiceSession.stream.getTracks().forEach(track => track.stop());
 
-simpoVoiceRecorder.onstop = async () => {
-  simpoVoiceProcessing = true;
+      if (simpoActiveVoiceSession === voiceSession) {
+        simpoActiveVoiceSession = null;
+        simpoVoiceRecording = false;
+        simpoVoiceChunks = [];
+        simpoVoiceRecorder = null;
+        simpoVoiceCancelled = false;
+        simpoVoiceProcessing = false;
+        resetSimpoVoiceButtons();
+      }
 
-  const recordedChunks = [...simpoVoiceChunks];
-  const recordedStartedAt = simpoVoiceStartedAt;
-  const recordedMimeType =
-    simpoVoiceRecorder?.mimeType || "audio/webm";
+      alert("Recording failed. Please try again.");
+    };
 
-  simpoVoiceChunks = [];
-  simpoVoiceRecording = false;
+    voiceSession.recorder.onstop = async () => {
+      simpoVoiceProcessing = true;
 
-  stream.getTracks().forEach(track => track.stop());
+      const recordedChunks = [...voiceSession.chunks];
+      const recordedStartedAt = voiceSession.startedAt;
+      const recordedMimeType =
+        voiceSession.recorder?.mimeType || "audio/webm";
 
-  resetSimpoVoiceButtons();
+      voiceSession.stream.getTracks().forEach(track => track.stop());
 
-  if (simpoVoiceCancelled) {
-    simpoVoiceCancelled = false;
-    simpoVoiceChunks = [];
-    simpoVoiceProcessing = false;
-    return;
-  }
+      if (simpoActiveVoiceSession === voiceSession) {
+        simpoActiveVoiceSession = null;
+        simpoVoiceRecording = false;
+        simpoVoiceChunks = [];
+        simpoVoiceRecorder = null;
+        simpoVoiceCancelled = false;
+        resetSimpoVoiceButtons();
+      }
+
+      if (voiceSession.cancelled) {
+        simpoVoiceProcessing = false;
+        return;
+      }
 
   const durationSeconds = Math.round(
     (Date.now() - recordedStartedAt) / 1000
