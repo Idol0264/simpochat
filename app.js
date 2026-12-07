@@ -7707,39 +7707,51 @@ async function createTemporaryVoiceMessage() {
       voiceButton.setAttribute("aria-label", "Stop and send voice message");
     }
 
-    simpoVoiceRecorder.ondataavailable = event => {
+    voiceSession.recorder.ondataavailable = event => {
       if (event.data?.size > 0) {
-        simpoVoiceChunks.push(event.data);
+        voiceSession.chunks.push(event.data);
       }
     };
 
-simpoVoiceRecorder.onerror = () => {
-  simpoVoiceRecording = false;
-  simpoVoiceChunks = [];
-  simpoVoiceCancelled = false;
-  simpoVoiceProcessing = false;
-  stream.getTracks().forEach(track => track.stop());
-  resetSimpoVoiceButtons();
-  alert("Recording failed. Please try again.");
-};
+    voiceSession.recorder.onerror = () => {
+      voiceSession.stream.getTracks().forEach(track => track.stop());
 
-simpoVoiceRecorder.onstop = async () => {
-  simpoVoiceProcessing = true;
+      if (simpoActiveVoiceSession === voiceSession) {
+        simpoActiveVoiceSession = null;
+        simpoVoiceRecording = false;
+        simpoVoiceChunks = [];
+        simpoVoiceRecorder = null;
+        simpoVoiceCancelled = false;
+        simpoVoiceProcessing = false;
+        resetSimpoVoiceButtons();
+      }
 
-  const recordedChunks = [...simpoVoiceChunks];
-  const recordedStartedAt = simpoVoiceStartedAt;
-  const recordedMimeType = simpoVoiceRecorder?.mimeType || "audio/webm";
+      alert("Recording failed. Please try again.");
+    };
 
-  simpoVoiceRecording = false;
-  stream.getTracks().forEach(track => track.stop());
-  resetSimpoVoiceButtons();
+    voiceSession.recorder.onstop = async () => {
+      simpoVoiceProcessing = true;
 
-if (simpoVoiceCancelled) {
-  simpoVoiceCancelled = false;
-  simpoVoiceChunks = [];
-  simpoVoiceProcessing = false;
-  return;
-}
+      const recordedChunks = [...voiceSession.chunks];
+      const recordedStartedAt = voiceSession.startedAt;
+      const recordedMimeType =
+        voiceSession.recorder?.mimeType || "audio/webm";
+
+      voiceSession.stream.getTracks().forEach(track => track.stop());
+
+      if (simpoActiveVoiceSession === voiceSession) {
+        simpoActiveVoiceSession = null;
+        simpoVoiceRecording = false;
+        simpoVoiceChunks = [];
+        simpoVoiceRecorder = null;
+        simpoVoiceCancelled = false;
+        resetSimpoVoiceButtons();
+      }
+
+      if (voiceSession.cancelled) {
+        simpoVoiceProcessing = false;
+        return;
+      }
 
       const durationSeconds = Math.round(
         (Date.now() - recordedStartedAt) / 1000
