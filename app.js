@@ -7902,7 +7902,7 @@ async function createTemporaryVoiceMessage() {
     simpoVoiceProcessing = false;
     };
 
-    simpoVoiceRecorder.start();
+    voiceSession.recorder.start();
     showSimpoVoiceFirstTip();
 
   } catch (error) {
