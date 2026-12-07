@@ -8310,13 +8310,12 @@ async function createVoiceMessage() {
     return;
   }
 
-  // Second tap stops recording and sends the audio.
+  // Second tap stops the active recording session.
   if (
-    simpoVoiceRecording &&
-    simpoVoiceRecorder &&
-    simpoVoiceRecorder.state === "recording"
+    simpoActiveVoiceSession?.recorder &&
+    simpoActiveVoiceSession.recorder.state === "recording"
   ) {
-    simpoVoiceRecorder.stop();
+    simpoActiveVoiceSession.recorder.stop();
     return;
   }
 
