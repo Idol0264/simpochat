@@ -8616,7 +8616,7 @@ async function createVoiceMessage() {
       simpoVoiceProcessing = false;
     };
 
-    simpoVoiceRecorder.start();
+    voiceSession.recorder.start();
 
     showSimpoVoiceFirstTip();
 
