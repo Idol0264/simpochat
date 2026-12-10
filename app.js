@@ -8511,7 +8511,14 @@ async function createVoiceMessage() {
         activeMessageActionId = null;
 
         saveState();
-        renderGroupChat();
+         
+       if (
+          state.screen === "group-chat" &&
+          state.selectedGroup === group.id &&
+          !simpoActiveVoiceSession
+       ) {
+          renderGroupChat();
+       }
 
         // 3. Prepare the recording for upload.
         const audioDataUrl = await new Promise((resolve, reject) => {
@@ -8595,7 +8602,14 @@ async function createVoiceMessage() {
         }
 
         saveState();
-        renderGroupChat();
+         
+       if (
+          state.screen === "group-chat" &&
+          state.selectedGroup === group.id &&
+          !simpoActiveVoiceSession
+       ) {
+          renderGroupChat();
+       }
 
       } catch (error) {
         console.error("SimpoChat voice message error:", error);
@@ -8611,7 +8625,15 @@ async function createVoiceMessage() {
           localMessage.pending = false;
           localMessage.mediaUrl = localAudioUrl;
           saveState();
+           
+       if (
+          state.screen === "group-chat" &&
+          state.selectedGroup === group.id &&
+          !simpoActiveVoiceSession
+       ) {
           renderGroupChat();
+       }
+           
         } else {
           alert(
             error.message || "Unable to save the voice message on this device."
