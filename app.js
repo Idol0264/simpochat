@@ -7818,7 +7818,14 @@ async function createTemporaryVoiceMessage() {
       activeMessageActionId = null;
 
       saveState();
-      renderTemporaryChat(conversationId);
+       
+       if (
+          state.screen === "temporary-chat" &&
+          state.selectedTemporaryChatId === conversationId &&
+          !simpoActiveVoiceSession
+       ) {
+          renderTemporaryChat(conversationId);
+       }
 
       try {
         const audioDataUrl = await new Promise((resolve, reject) => {
