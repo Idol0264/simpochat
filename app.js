@@ -7877,13 +7877,12 @@ async function createTemporaryVoiceMessage() {
         state.messages[conversationId] = messages;
         saveState();
 
-        if (
-          state.screen === "temporary-chat" &&
-          state.selectedTemporaryChatId === conversationId
-        ) {
-          renderTemporaryChat(conversationId);
-        }
-
+         if (
+            state.screen === "temporary-chat" &&
+            state.selectedTemporaryChatId === conversationId &&
+            !simpoActiveVoiceSession
+         ) {
+   
         if (saved.media_url) {
           URL.revokeObjectURL(localAudioUrl);
         }
