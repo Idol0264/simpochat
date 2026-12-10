@@ -8627,6 +8627,8 @@ async function createVoiceMessage() {
     showSimpoVoiceFirstTip();
 
   } catch (error) {
+     simpoVoiceStarting = false;
+     
     if (stream) {
       stream.getTracks().forEach(track => track.stop());
     }
