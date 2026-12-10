@@ -8340,7 +8340,9 @@ async function createVoiceMessage() {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: true
     });
-
+     
+    simpoVoiceStarting = false;
+     
     const mimeOptions = [
       "audio/webm;codecs=opus",
       "audio/webm",
