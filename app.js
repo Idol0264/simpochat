@@ -7901,9 +7901,13 @@ async function createTemporaryVoiceMessage() {
 
         saveState();
 
-        if (state.screen === "temporary-chat") {
-          renderTemporaryChat(conversationId);
-        }
+         if (
+            state.screen === "temporary-chat" &&
+            state.selectedTemporaryChatId === conversationId &&
+            !simpoActiveVoiceSession
+         ) {
+            renderTemporaryChat(conversationId);
+         }
       }
     simpoVoiceProcessing = false;
     };
