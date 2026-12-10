@@ -7830,9 +7830,11 @@ async function createTemporaryVoiceMessage() {
       try {
         const audioDataUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
+
           reader.onload = () => resolve(reader.result);
           reader.onerror = () =>
             reject(new Error("Unable to prepare the audio recording."));
+
           reader.readAsDataURL(audioBlob);
         });
 
@@ -7849,12 +7851,16 @@ async function createTemporaryVoiceMessage() {
         );
 
         const saved = data.message;
+
         if (!saved) {
           throw new Error("The voice message was not saved.");
         }
 
         const messages = safeArray(state.messages[conversationId]);
-        const index = messages.findIndex(message => message.id === pendingId);
+
+        const index = messages.findIndex(
+          message => message.id === pendingId
+        );
 
         const confirmed = {
           id: saved.id,
@@ -7875,23 +7881,33 @@ async function createTemporaryVoiceMessage() {
         }
 
         state.messages[conversationId] = messages;
+
         saveState();
 
-         if (
-            state.screen === "temporary-chat" &&
-            state.selectedTemporaryChatId === conversationId &&
-            !simpoActiveVoiceSession
-         ) {
-   
+        // Release the temporary local URL independently
+        // of the currently active recording or screen.
         if (saved.media_url) {
           URL.revokeObjectURL(localAudioUrl);
+        }
+
+        // Refresh only when this conversation is visible
+        // and no newer recording session is active.
+        if (
+          state.screen === "temporary-chat" &&
+          state.selectedTemporaryChatId === conversationId &&
+          !simpoActiveVoiceSession
+        ) {
+          renderTemporaryChat(conversationId);
         }
 
       } catch (error) {
         console.error("Temporary voice message error:", error);
 
         const messages = safeArray(state.messages[conversationId]);
-        const failed = messages.find(message => message.id === pendingId);
+
+        const failed = messages.find(
+          message => message.id === pendingId
+        );
 
         if (failed) {
           failed.pending = false;
@@ -7901,15 +7917,17 @@ async function createTemporaryVoiceMessage() {
 
         saveState();
 
-         if (
-            state.screen === "temporary-chat" &&
-            state.selectedTemporaryChatId === conversationId &&
-            !simpoActiveVoiceSession
-         ) {
-            renderTemporaryChat(conversationId);
-         }
+        if (
+          state.screen === "temporary-chat" &&
+          state.selectedTemporaryChatId === conversationId &&
+          !simpoActiveVoiceSession
+        ) {
+          renderTemporaryChat(conversationId);
+        }
+
+      } finally {
+        simpoVoiceProcessing = false;
       }
-    simpoVoiceProcessing = false;
     };
 
     voiceSession.recorder.start();
