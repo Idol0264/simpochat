@@ -8328,7 +8328,12 @@ async function createVoiceMessage() {
     alert("Your browser does not support audio recording.");
     return;
   }
+   
+  if (simpoVoiceStarting) {
+    return;
+  }
 
+  simpoVoiceStarting = true;
   let stream;
 
   try {
