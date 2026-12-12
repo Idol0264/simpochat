@@ -7782,7 +7782,7 @@ async function createTemporaryVoiceMessage() {
 
       const pendingId = uid("temporary-voice-pending");
       const localAudioUrl = URL.createObjectURL(audioBlob);
-      const replyTo = pendingReplyMessageId || null;
+      const replyTo = voiceSession.replyTo;
 
       // Save recording locally for offline retry.
       try {
