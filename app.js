@@ -7686,7 +7686,8 @@ async function createTemporaryVoiceMessage() {
       startedAt: Date.now(),
       cancelled: false,
       stream,
-      conversationId
+      conversationId,
+      replyTo: pendingReplyMessageId || null
     };
 
     simpoActiveVoiceSession = voiceSession;
