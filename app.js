@@ -8396,7 +8396,8 @@ async function createVoiceMessage() {
       startedAt: Date.now(),
       cancelled: false,
       stream,
-      groupId: group.id
+      groupId: group.id,
+      replyTo: pendingReplyMessageId || null
     };
 
     simpoActiveVoiceSession = voiceSession;
