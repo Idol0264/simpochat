@@ -8378,8 +8378,17 @@ async function createVoiceMessage() {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: true
     });
-     
+
     simpoVoiceStarting = false;
+
+    // Do not start recording if the user has left this group.
+    if (
+      state.screen !== "group-chat" ||
+      state.selectedGroup !== group.id
+    ) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
      
     const mimeOptions = [
       "audio/webm;codecs=opus",
