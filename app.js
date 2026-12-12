@@ -8521,7 +8521,7 @@ async function createVoiceMessage() {
           durationSeconds,
           createdAt: new Date().toISOString(),
           read: true,
-          replyTo: pendingReplyMessageId || null,
+          replyTo: voiceSession.replyTo,
           failed: false,
           pending: true
         };
