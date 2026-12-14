@@ -7286,6 +7286,7 @@ if (messagesBox) {
 
     const savedMessage = {
       id: data.message.id,
+      clientMessageId: pendingId,
       member: data.message.sender_id,
       text: data.message.text,
       createdAt: data.message.created_at,
@@ -7296,7 +7297,14 @@ if (messagesBox) {
 
     if (pendingIndex >= 0) {
       messages[pendingIndex] = savedMessage;
-    } else {
+    } else if (
+      !messages.some(message =>
+        message.id === savedMessage.id ||
+        message.clientMessageId === pendingId
+      )
+    ) {
+      // Background refresh may have already received
+      // this message. Do not insert it a second time.
       messages.push(savedMessage);
     }
 
