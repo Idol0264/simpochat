@@ -7879,29 +7879,34 @@ async function createTemporaryVoiceMessage() {
           throw new Error("The voice message was not saved.");
         }
 
-        const messages = safeArray(state.messages[conversationId]);
+const messages = safeArray(state.messages[conversationId]);
 
-        const index = messages.findIndex(
-          message => message.id === pendingId
-        );
+const confirmed = {
+  id: saved.id,
+  clientMessageId: saved.client_message_id || pendingId,
+  member: saved.sender_id,
+  sender: state.currentUser,
+  text: "",
+  type: "voice",
+  mediaUrl: saved.media_url || localAudioUrl,
+  durationSeconds: saved.duration_seconds || durationSeconds,
+  createdAt: saved.created_at || localMessage.createdAt,
+  replyTo: saved.reply_to || replyTo,
+  pending: false,
+  failed: false
+};
 
-        const confirmed = {
-          id: saved.id,
-          member: saved.sender_id,
-          sender: state.currentUser,
-          text: "",
-          type: "voice",
-          mediaUrl: saved.media_url || localAudioUrl,
-          durationSeconds: saved.duration_seconds || durationSeconds,
-          createdAt: saved.created_at || localMessage.createdAt,
-          replyTo: saved.reply_to || replyTo,
-          pending: false,
-          failed: false
-        };
+const index = messages.findIndex(message =>
+  message.id === pendingId ||
+  message.clientMessageId === pendingId ||
+  message.id === saved.id
+);
 
-        if (index !== -1) {
-          messages[index] = confirmed;
-        }
+if (index !== -1) {
+  messages[index] = confirmed;
+} else {
+  messages.push(confirmed);
+}
 
         state.messages[conversationId] = messages;
 
