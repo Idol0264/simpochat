@@ -8255,6 +8255,30 @@ let simpoActiveVoiceSession = null;
 let simpoVoiceStarting = false;
 
 function resetSimpoVoiceButtons() {
+
+  // Never let an older recording or upload reset a newer recording.
+  const activeSession = simpoActiveVoiceSession;
+
+  if (
+    activeSession?.recorder &&
+    activeSession.recorder.state === "recording"
+  ) {
+    const activeVoiceButton = document.querySelector(
+      '.composer-btn[data-action="voice-message"]'
+    );
+
+    if (activeVoiceButton) {
+      activeVoiceButton.classList.add("is-recording");
+      activeVoiceButton.textContent = "🔴";
+      activeVoiceButton.setAttribute(
+        "aria-label",
+        "Stop and send voice message"
+      );
+    }
+
+    return;
+  }
+
   const voiceButton = document.querySelector(
     '.composer-btn[data-action="voice-message"]'
   );
