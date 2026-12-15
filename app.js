@@ -8275,7 +8275,19 @@ function resetSimpoVoiceButtons() {
         "Stop and send voice message"
       );
     }
+     
+    const activeAttachmentButton = document.querySelector(
+      '.composer-btn[data-action="cancel-voice-recording"], .composer-btn[data-action="attachment"]'
+    );
 
+    if (activeAttachmentButton) {
+      activeAttachmentButton.dataset.action = "cancel-voice-recording";
+      activeAttachmentButton.textContent = "×";
+      activeAttachmentButton.setAttribute(
+        "aria-label",
+        "Cancel voice recording"
+      );
+    }
     return;
   }
 
