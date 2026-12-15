@@ -7398,10 +7398,6 @@ scrollTemporaryChatToLatest(conversationId);
     const messages =
       safeArray(state.messages[conversationId]);
 
-    const index = messages.findIndex(
-      message => message.id === pendingId
-    );
-
     const saved = data.message;
 
     const confirmed = {
