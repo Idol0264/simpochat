@@ -11566,6 +11566,8 @@ async function renderTemporaryChat(
     </div>
   `;
 
+  resetSimpoVoiceButtons();
+   
   const form = document.querySelector("#messageForm");
 
   form?.addEventListener("submit", event => {
