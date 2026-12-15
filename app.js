@@ -5242,6 +5242,7 @@ const isManagedAnnouncementGroup =
 
   `;
 
+   resetSimpoVoiceButtons();
 
   /* -------------------------------------------------------
      MESSAGE FORM
