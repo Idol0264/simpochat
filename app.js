@@ -7406,6 +7406,7 @@ scrollTemporaryChatToLatest(conversationId);
 
     const confirmed = {
       id: saved.id,
+      clientMessageId: saved.client_message_id || pendingId,
       member: saved.sender_id,
       sender: state.currentUser,
       text: saved.body || saved.text || text,
@@ -7415,8 +7416,16 @@ scrollTemporaryChatToLatest(conversationId);
       pending: false
     };
 
+    const index = messages.findIndex(message =>
+      message.id === pendingId ||
+      message.clientMessageId === pendingId ||
+      message.id === saved.id
+    );
+
     if (index >= 0) {
       messages[index] = confirmed;
+    } else {
+      messages.push(confirmed);
     }
 
     state.messages[conversationId] = messages;
