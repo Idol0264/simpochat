@@ -8617,37 +8617,39 @@ async function createVoiceMessage() {
           );
         }
 
-        // 4. Replace the local message with the saved server message.
-        const saved = data.message;
-        const groupMessages = safeArray(state.messages[group.id]);
-        const localIndex = groupMessages.findIndex(
-          message => message.id === pendingVoiceId
-        );
+// 4. Replace or reconcile the local message with the saved server message.
+const saved = data.message;
+const groupMessages = safeArray(state.messages[group.id]);
 
-        const savedVoiceMessage = {
-          id: saved.id,
-          member: saved.sender_id,
-          sender: state.currentUser,
-          text: saved.text || "",
-          type: "voice",
-          mediaUrl: saved.media_url || localAudioUrl,
-          localAudioKey: saved.media_url ? null : pendingVoiceId,
-          durationSeconds: saved.duration_seconds || durationSeconds,
-          createdAt: saved.created_at || localVoiceMessage.createdAt,
-          read: true,
-          replyTo: saved.reply_to || localVoiceMessage.replyTo,
-          expiresAt: saved.expires_at,
-          failed: false,
-          pending: false
-        };
+const savedVoiceMessage = {
+  id: saved.id,
+  clientMessageId: saved.client_message_id || pendingVoiceId,
+  member: saved.sender_id,
+  sender: state.currentUser,
+  text: saved.text || "",
+  type: "voice",
+  mediaUrl: saved.media_url || localAudioUrl,
+  localAudioKey: saved.media_url ? null : pendingVoiceId,
+  durationSeconds: saved.duration_seconds || durationSeconds,
+  createdAt: saved.created_at || localVoiceMessage.createdAt,
+  read: true,
+  replyTo: saved.reply_to || localVoiceMessage.replyTo,
+  expiresAt: saved.expires_at,
+  failed: false,
+  pending: false
+};
 
-        if (localIndex !== -1) {
-          groupMessages[localIndex] = savedVoiceMessage;
-        } else if (
-          !groupMessages.some(message => message.id === saved.id)
-        ) {
-          groupMessages.push(savedVoiceMessage);
-        }
+const localIndex = groupMessages.findIndex(message =>
+  message.id === pendingVoiceId ||
+  message.clientMessageId === pendingVoiceId ||
+  message.id === saved.id
+);
+
+if (localIndex !== -1) {
+  groupMessages[localIndex] = savedVoiceMessage;
+} else {
+  groupMessages.push(savedVoiceMessage);
+}
 
         groupMessages.sort(
           (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
