@@ -23540,8 +23540,10 @@ list.addEventListener("click", async event => {
       if (!panel.isConnected) return;
 
       const comments = result.comments || [];
+       
+       messageCommentsCache = [...comments];
 
-      render(comments);
+      render(messageCommentsCache);
       updateCommentCount(comments.length);
 
     } catch (error) {
