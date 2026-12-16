@@ -8261,8 +8261,11 @@ function resetSimpoVoiceButtons() {
   const activeSession = simpoActiveVoiceSession;
 
   if (
-    activeSession?.recorder &&
-    activeSession.recorder.state === "recording"
+    activeSession &&
+    (
+      simpoVoiceRecording === true ||
+      activeSession.recorder?.state === "recording"
+    )
   ) {
     const activeVoiceButton = document.querySelector(
       '.composer-btn[data-action="voice-message"]'
