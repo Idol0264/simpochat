@@ -23481,7 +23481,58 @@ row.append(avatar, content, likeControl);
 list.appendChild(row);
     });
   }
+   
+let messageCommentsCache = [];
 
+const pendingMessageCommentLikes = new Set();
+
+list.addEventListener("click", async event => {
+  const button = event.target.closest("[data-comment-like]");
+
+  if (!button || !list.contains(button)) return;
+
+  const commentId = button.dataset.commentLike;
+
+  const comment = messageCommentsCache.find(
+    item => item.id === commentId
+  );
+
+  if (
+    !comment ||
+    pendingMessageCommentLikes.has(commentId)
+  ) return;
+
+  const nextLiked = !Boolean(comment.likedByMe);
+
+  pendingMessageCommentLikes.add(commentId);
+  button.disabled = true;
+
+  try {
+    const result = await request(
+      "set_message_comment_like",
+      {
+        comment_id: commentId,
+        liked: nextLiked
+      }
+    );
+
+    comment.likedByMe = Boolean(result.liked);
+    comment.likeCount = Number(result.likeCount || 0);
+
+    render(messageCommentsCache);
+
+  } catch (error) {
+    alert(error.message || "Unable to update this like.");
+
+  } finally {
+    pendingMessageCommentLikes.delete(commentId);
+
+    if (button.isConnected) {
+      button.disabled = false;
+    }
+  }
+});
+   
   async function load() {
     try {
       const result = await request("list_message_comments");
