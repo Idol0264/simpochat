@@ -22896,7 +22896,57 @@ row.append(avatar, content, likeControl);
 list.appendChild(row);
     });
   }
+   
+const pendingCommentLikes = new Set();
 
+list.addEventListener("click", async event => {
+  const button = event.target.closest("[data-comment-like]");
+
+  if (!button || !list.contains(button)) return;
+
+  const commentId = button.dataset.commentLike;
+
+  const comment = commentsCache.find(
+    item => item.id === commentId
+  );
+
+  if (
+    !comment ||
+    comment.pending ||
+    pendingCommentLikes.has(commentId)
+  ) return;
+
+  const nextLiked = !Boolean(comment.likedByMe);
+
+  pendingCommentLikes.add(commentId);
+  button.disabled = true;
+
+  try {
+    const result = await commentRequest(
+      "set_post_comment_like",
+      {
+        comment_id: commentId,
+        liked: nextLiked
+      }
+    );
+
+    comment.likedByMe = Boolean(result.liked);
+    comment.likeCount = Number(result.likeCount || 0);
+
+    renderComments(commentsCache);
+
+  } catch (error) {
+    alert(error.message || "Unable to update this like.");
+
+  } finally {
+    pendingCommentLikes.delete(commentId);
+
+    if (button.isConnected) {
+      button.disabled = false;
+    }
+  }
+});
+   
   async function loadComments() {
     list.innerHTML = `
       <div class="simpo-comments-loading">
