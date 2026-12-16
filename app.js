@@ -5343,9 +5343,13 @@ if (autoScroll) {
 const scrollDownButton =
   $("#chatScrollDown");
 
+/*
+ * The messages panel is the actual scroll container.
+ * Do not use document.scrollingElement here: the chat
+ * has its own independently scrolling messages area.
+ */
 const scrollRoot =
-  document.scrollingElement ||
-  document.documentElement;
+  $("#messages");
 
 const updateChatScrollButton =
   () => {
@@ -5369,7 +5373,7 @@ const updateChatScrollButton =
   };
 
 
-if (scrollDownButton) {
+if (scrollDownButton && scrollRoot) {
 
   scrollDownButton.addEventListener(
     "click",
@@ -5383,16 +5387,15 @@ if (scrollDownButton) {
     }
   );
 
+  scrollRoot.addEventListener(
+    "scroll",
+    updateChatScrollButton,
+    {
+      passive: true
+    }
+  );
+
 }
-
-
-window.addEventListener(
-  "scroll",
-  updateChatScrollButton,
-  {
-    passive: true
-  }
-);
 
 
 requestAnimationFrame(
