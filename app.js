@@ -3459,6 +3459,15 @@ async function openGroup(id) {
      
     await markGroupAsRead(group.id);
      
+     // Stop if the user left while the server request was running.
+     if (
+       requestVersion !== openGroupRequestVersion ||
+       state.screen !== "group-chat" ||
+       state.selectedGroup !== group.id
+     ) {
+       return;
+     }
+     
     renderGroupChat();
 
     startGroupMessageRefresh(
