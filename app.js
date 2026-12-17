@@ -17525,6 +17525,9 @@ function renderSearch() {
    SEARCH RESULTS
    --------------------------------------------------------- */
 
+// Prevent outdated search requests from replacing newer results.
+let searchRequestVersion = 0;
+
 async function renderSearchResults() {
 
   const container =
