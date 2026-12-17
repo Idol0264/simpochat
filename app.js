@@ -4893,16 +4893,16 @@ function startGroupMessageRefresh(groupId) {
             () => {
 
               const currentScrollRoot =
-                document.scrollingElement ||
-                document.documentElement;
+                document.querySelector("#messages");
 
+              // Restore only if this group is still open.
               if (
-                currentScrollRoot
+                currentScrollRoot &&
+                state.screen === "group-chat" &&
+                state.selectedGroup === groupId
               ) {
-
                 currentScrollRoot.scrollTop =
                   previousScrollTop;
-
               }
 
             }
