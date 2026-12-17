@@ -17680,7 +17680,17 @@ async function renderSearchResults() {
 
   }
 
+   
+  // Never allow an outdated request to update the results.
+  if (
+    requestVersion !== searchRequestVersion ||
+    state.screen !== "search" ||
+    String(state.searchQuery || "").trim().toLowerCase() !== query
+  ) {
+    return;
+  }
 
+   
   const renderGroupList = list => `
     <div class="group-list">
       ${list.map(group => renderSearchGroup(group)).join("")}
