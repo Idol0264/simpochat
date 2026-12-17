@@ -3447,11 +3447,11 @@ async function openGroup(id) {
       group.id
     );
 
-    if (
+   if (
+      requestVersion !== openGroupRequestVersion ||
       state.screen !== "group-chat" ||
-      state.selectedGroup !==
-        group.id
-    ) {
+      state.selectedGroup !== group.id
+   ) {
 
       return;
 
