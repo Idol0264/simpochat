@@ -11968,6 +11968,7 @@ function normalizeSupabasePost(row) {
   };
 }
 
+
 async function syncPostsFromSupabase(force = false) {
   if (postsSyncInFlight) return;
 
@@ -11984,22 +11985,82 @@ async function syncPostsFromSupabase(force = false) {
 
   postsSyncInFlight = true;
 
+  const syncStartedAt = Date.now();
+
   try {
     const data =
       await simpoChatPostRequest("list_posts");
 
-    state.posts =
+    const currentPosts =
+      safeArray(state.posts);
+
+    const currentPostsById =
+      new Map(
+        currentPosts.map(post => [
+          String(post.id),
+          post
+        ])
+      );
+
+    const serverPosts =
       (Array.isArray(data.posts) ? data.posts : [])
         .map(normalizeSupabasePost)
-        .filter(post => post.expiresAt > Date.now());
+        .filter(post => post.expiresAt > Date.now())
+        .map(serverPost => {
+
+          const localPost =
+            currentPostsById.get(
+              String(serverPost.id)
+            );
+
+          if (!localPost) {
+            return serverPost;
+          }
+
+          // Preserve locally updated post counters.
+          return {
+            ...serverPost,
+
+            views:
+              Number(localPost.views || 0),
+
+            reactions:
+              Number(localPost.reactions || 0),
+
+            comments:
+              Number(localPost.comments || 0)
+          };
+        });
+
+    const serverPostIds =
+      new Set(
+        serverPosts.map(post =>
+          String(post.id)
+        )
+      );
+
+    // Keep genuinely new posts created during synchronization.
+    const postsCreatedDuringSync =
+      currentPosts.filter(post =>
+        Number(post.createdAt) > syncStartedAt &&
+        post.expiresAt > Date.now() &&
+        !serverPostIds.has(String(post.id))
+      );
+
+    state.posts = [
+      ...postsCreatedDuringSync,
+      ...serverPosts
+    ];
 
     postsLastSyncedAt = Date.now();
 
     saveState();
+
   } finally {
     postsSyncInFlight = false;
   }
 }
+
 
 async function trimSimpoChatVideoFile(
   file,
