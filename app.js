@@ -3468,7 +3468,53 @@ async function openGroup(id) {
        return;
      }
      
-    renderGroupChat();
+     // Remember the user's current reading position.
+     const messagesScrollRoot =
+       document.querySelector("#messages");
+
+     const previousScrollTop =
+       messagesScrollRoot
+         ? messagesScrollRoot.scrollTop
+         : 0;
+
+     const wasNearBottom =
+       messagesScrollRoot &&
+       (
+         messagesScrollRoot.scrollHeight -
+         (
+           messagesScrollRoot.scrollTop +
+           messagesScrollRoot.clientHeight
+         )
+       ) <= 80;
+
+     // Rebuild without automatically jumping to the bottom.
+     renderGroupChat({
+       autoScroll: false
+     });
+
+     // Restore the user's position after rendering.
+     requestAnimationFrame(() => {
+
+       const currentMessagesScrollRoot =
+         document.querySelector("#messages");
+
+       if (
+         !currentMessagesScrollRoot ||
+         state.screen !== "group-chat" ||
+         state.selectedGroup !== group.id
+       ) {
+         return;
+       }
+
+       if (wasNearBottom) {
+         currentMessagesScrollRoot.scrollTop =
+           currentMessagesScrollRoot.scrollHeight;
+       } else {
+         currentMessagesScrollRoot.scrollTop =
+           previousScrollTop;
+       }
+
+     });
 
     startGroupMessageRefresh(
       group.id
