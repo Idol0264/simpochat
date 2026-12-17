@@ -1468,7 +1468,11 @@ async function syncCurrentUserProfile() {
     localStorage.getItem(
       SESSION_TOKEN_KEY
     );
-
+   
+  // Remember which account started this request.
+  const requestUserId =
+    state.currentUser?.id || null;
+   
   if (!sessionToken) {
     return;
   }
