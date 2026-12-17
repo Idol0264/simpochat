@@ -13182,15 +13182,45 @@ function simpoProcessPendingPost(postId) {
 
 function renderPosts() {
 
+
   if (
     !postsSyncInFlight &&
     Date.now() - postsLastSyncedAt >= 30000
   ) {
+    const postsScreen = document.querySelector("#screen");
+
+    const previousScrollTop =
+      postsScreen ? postsScreen.scrollTop : 0;
+
+    const previousWindowScrollY =
+      window.scrollY;
+
     syncPostsFromSupabase()
       .then(() => {
-        if (state.screen === "posts") {
-          renderPosts();
+        if (state.screen !== "posts") {
+          return;
         }
+
+        renderPosts();
+
+        requestAnimationFrame(() => {
+          if (state.screen !== "posts") {
+            return;
+          }
+
+          const currentPostsScreen =
+            document.querySelector("#screen");
+
+          if (currentPostsScreen) {
+            currentPostsScreen.scrollTop =
+              previousScrollTop;
+          }
+
+          window.scrollTo(
+            0,
+            previousWindowScrollY
+          );
+        });
       })
       .catch(error => {
         console.error(
@@ -13199,6 +13229,7 @@ function renderPosts() {
         );
       });
   }
+
 
   setHeader(
     "Posts",
