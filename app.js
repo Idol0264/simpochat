@@ -535,7 +535,11 @@ async function refreshUnreadCounts(force = false) {
   );
 
   if (!sessionToken) return;
-
+   
+  // Remember the account that started this request.
+  const requestUserId =
+    state.currentUser?.id || null;
+   
   if (simpoUnreadRefreshPromise) {
     return simpoUnreadRefreshPromise;
   }
