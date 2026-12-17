@@ -3222,7 +3222,17 @@ async function openGroup(id) {
     const data =
       await response.json();
 
-    if (
+     // Ignore this response if the user has left
+     // or another group-opening request has started.
+     if (
+        requestVersion !== openGroupRequestVersion ||
+        state.screen !== "group-chat" ||
+        state.selectedGroup !== id
+     ) {
+        return;
+     }
+    
+     if (
       !response.ok ||
       data.allowed !== true ||
       !data.group
