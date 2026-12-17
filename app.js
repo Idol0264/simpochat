@@ -17530,6 +17530,9 @@ let searchRequestVersion = 0;
 
 async function renderSearchResults() {
 
+  const requestVersion =
+    ++searchRequestVersion;
+
   const container =
     $("#searchResults");
 
