@@ -70,6 +70,9 @@ const modalRoot = $("#modal-root");
 let longPressTimer = null;
 let longPressTriggered = false;
 
+// Prevent older group-opening requests from taking over navigation.
+let openGroupRequestVersion = 0;
+
 let messageActionTimer = null;
 let activeMessageActionId = null;
 let pendingReplyMessageId = null;
