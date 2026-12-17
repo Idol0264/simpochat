@@ -1502,7 +1502,23 @@ async function syncCurrentUserProfile() {
 
     const data =
       await response.json();
+     
+    // Reject responses belonging to an old session.
+    const currentSessionToken =
+      localStorage.getItem(
+        SESSION_TOKEN_KEY
+      );
 
+    if (
+      currentSessionToken !== sessionToken ||
+      (
+        requestUserId &&
+        String(state.currentUser?.id) !==
+          String(requestUserId)
+      )
+    ) {
+      return;
+    }
 
     if (
       !response.ok ||
