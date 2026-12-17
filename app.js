@@ -11714,12 +11714,12 @@ if (messagesBox && autoScroll) {
         const wasFocused =
           document.activeElement === input;
 
+        // Preserve the user's current reading position.
         renderTemporaryChat(conversationId, {
-           skipLoad: true,
-           autoScroll: true
+          skipLoad: true,
+          autoScroll: false,
+          preserveScroll: true
         });
-
-         scrollTemporaryChatToLatest(conversationId);
 
         const refreshedInput =
           document.querySelector("#messageInput");
