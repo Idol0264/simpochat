@@ -25582,15 +25582,17 @@ async function goBack() {
     return;
   }
 
-  // Mark group messages as read before leaving.
-  if (
-    state.screen === "group-chat" &&
-    state.selectedGroup
-  ) {
-    await markGroupAsRead(
-      state.selectedGroup
-    );
-  }
+// Mark messages as read in the background.
+// Do not make navigation wait for the server.
+if (
+  state.screen === "group-chat" &&
+  state.selectedGroup
+) {
+  const groupIdToMarkRead =
+    state.selectedGroup;
+
+  void markGroupAsRead(groupIdToMarkRead);
+}
 
   // Group chat or group profile → Home.
   if (
