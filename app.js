@@ -25570,6 +25570,8 @@ case "admin-create-verified-business-group": {
    --------------------------------------------------------- */
 
 async function goBack() {
+   // Invalidate any group-opening request still in progress.
+   ++openGroupRequestVersion;
 
   // Close an open in-app modal first.
   if (
