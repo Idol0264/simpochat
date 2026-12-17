@@ -17593,7 +17593,16 @@ async function renderSearchResults() {
 
     const data =
       await response.json();
-
+     
+    // Ignore results from an older search or closed screen.
+    if (
+      requestVersion !== searchRequestVersion ||
+      state.screen !== "search" ||
+      String(state.searchQuery || "").trim().toLowerCase() !== query
+    ) {
+      return;
+    }
+     
     if (
       response.ok &&
       data.allowed === true
