@@ -3143,6 +3143,9 @@ function removeSelectedGroups() {
 
 async function openGroup(id) {
 
+  const requestVersion =
+    ++openGroupRequestVersion;
+
   const localGroup =
     getGroup(id);
    
