@@ -1935,7 +1935,20 @@ async function openGroupNotifications(groupId) {
     await loadGroupJoinNotifications(
       groupId
     );
-
+   
+  // Do not open an outdated notification screen.
+  if (
+    state.screen !== "group-profile" ||
+    String(state.selectedGroup) !==
+      String(groupId) ||
+    String(state.currentUser?.id) !==
+      String(requestUserId) ||
+    !getGroup(groupId) ||
+    !isGroupAdmin(getGroup(groupId))
+  ) {
+    return;
+  }
+   
   modalRoot.innerHTML = `
 
     <div
