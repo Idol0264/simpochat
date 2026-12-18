@@ -1908,7 +1908,10 @@ async function reviewGroupJoinRequest(
    --------------------------------------------------------- */
 
 async function openGroupNotifications(groupId) {
-
+   
+  const requestUserId =
+    state.currentUser?.id || null;
+   
   const group = getGroup(groupId);
 
   if (!group) {
