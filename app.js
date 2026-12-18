@@ -1290,7 +1290,24 @@ async function loadGroupJoinNotifications(
 
     const data =
       await response.json();
+     
+    // Reject notification responses from an old session.
+    const currentSessionToken =
+      localStorage.getItem(
+        SESSION_TOKEN_KEY
+      );
 
+    if (
+      currentSessionToken !== sessionToken ||
+      (
+        requestUserId &&
+        String(state.currentUser?.id) !==
+          String(requestUserId)
+      )
+    ) {
+      return [];
+    }
+     
     if (
       !response.ok ||
       data.allowed !== true
