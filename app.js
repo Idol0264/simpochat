@@ -567,7 +567,24 @@ async function refreshUnreadCounts(force = false) {
       });
 
       const data = await response.json();
+      
+      // Ignore responses from an outdated session.
+      const currentSessionToken =
+        localStorage.getItem(
+          SESSION_TOKEN_KEY
+        );
 
+      if (
+        currentSessionToken !== sessionToken ||
+        (
+          requestUserId &&
+          String(state.currentUser?.id) !==
+            String(requestUserId)
+        )
+      ) {
+        return;
+      }
+       
       if (!response.ok || !data.allowed) {
         throw new Error(data.message || "Unable to load unread counts.");
       }
