@@ -1253,7 +1253,11 @@ async function loadGroupJoinNotifications(
     localStorage.getItem(
       SESSION_TOKEN_KEY
     );
-
+   
+  // Remember the account that started this request.
+  const requestUserId =
+    state.currentUser?.id || null;
+   
   if (!sessionToken) {
     return [];
   }
