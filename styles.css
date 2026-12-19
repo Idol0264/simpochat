@@ -14627,3 +14627,44 @@ body:has(.search-page) .fab {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+/* SIMPOCHAT — SHOW COMPLETE PROFILE PHOTOS IN SQUARE AVATARS */
+
+/* Keep avatar containers square with softly rounded corners */
+.member-avatar,
+.group-avatar,
+.temporary-chat-avatar,
+.message-avatar,
+.simpo-comment-avatar,
+.simpo-reaction-avatar {
+  border-radius: 12px !important;
+}
+
+/* Show the complete image instead of cropping it */
+.member-avatar img,
+.group-avatar img,
+.temporary-chat-avatar img,
+.message-avatar img,
+.simpo-comment-avatar img,
+.simpo-reaction-avatar img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: inherit !important;
+}
+
+/* Give any empty space around the complete image a subtle background */
+.member-avatar.has-photo,
+.group-avatar.has-photo,
+.temporary-chat-avatar.has-photo,
+.message-avatar.has-photo,
+.simpo-comment-avatar,
+.simpo-reaction-avatar {
+  background-color: var(--surface-soft, #eeeeee);
+}
+
+/* Keep comment profile pictures square too */
+#simpoPostCommentsPanel .simpo-comment-avatar,
+.simpo-message-comments-panel .simpo-comment-avatar {
+  border-radius: 12px !important;
+}
