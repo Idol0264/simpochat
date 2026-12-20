@@ -32092,11 +32092,13 @@ function simpoPrompt(message, defaultValue = "") {
         }
         .simpo-crop-selection {
           position: absolute;
-          border: 2px solid #fff;
+          border: 2px solid #8b5cf6;
           box-sizing: border-box;
           cursor: move;
           touch-action: none;
-          box-shadow: 0 0 0 9999px rgba(0,0,0,.52);
+          box-shadow:
+            0 0 0 9999px rgba(0,0,0,.52),
+            0 0 12px rgba(139,92,246,.55);
         }
         .simpo-crop-handle {
           position: absolute;
