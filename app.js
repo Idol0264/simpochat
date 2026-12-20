@@ -22135,8 +22135,15 @@ if (occupationSelect) {
         }
 
 
-        simpoPrepareImageFile(file, 800, 0.72)
+        window.simpoOpenSquarePhotoCropper(file)
+          .then(croppedFile => {
+            if (!croppedFile) return null;
+
+            return simpoPrepareImageFile(croppedFile, 800, 0.72);
+          })
           .then(async preparedFile => {
+            if (!preparedFile) return;
+
             const prepared = await simpoChatPostRequest(
               "create_profile_photo_upload",
               {
