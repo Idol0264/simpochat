@@ -9754,7 +9754,8 @@ async function openEditGroupModal() {
     try {
       const data = new FormData(form);
 
-      const photoFile = data.get("photo");
+      const photoFile =
+        croppedGroupPhotoFile || data.get("photo");
 
       const photoDataUrl =
         photoFile instanceof File && photoFile.size
