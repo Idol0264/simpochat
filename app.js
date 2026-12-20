@@ -3972,7 +3972,7 @@ function renderNewGroup() {
 
     newGroupPhotoInput.addEventListener(
       "change",
-      () => {
+      async () => {
 
         const file =
           newGroupPhotoInput.files?.[0];
@@ -3987,30 +3987,60 @@ function renderNewGroup() {
           return;
         }
 
-        const reader =
-          new FileReader();
+        try {
 
-        reader.onload = () => {
+          const croppedFile =
+            await window.simpoOpenSquarePhotoCropper(file);
 
-          pendingNewGroupPhoto =
-            String(reader.result || "");
-
-          newGroupPhotoPreview.style.backgroundImage =
-            `url("${pendingNewGroupPhoto}")`;
-
-          newGroupPhotoPreview.classList.add(
-            "has-photo"
-          );
-
-          newGroupPhotoLetter.hidden = true;
-
-          if (removeNewGroupPhoto) {
-            removeNewGroupPhoto.hidden = false;
+          if (!croppedFile) {
+            newGroupPhotoInput.value = "";
+            return;
           }
 
-        };
+          const reader =
+            new FileReader();
 
-        reader.readAsDataURL(file);
+          reader.onload = () => {
+
+            pendingNewGroupPhoto =
+              String(reader.result || "");
+
+            newGroupPhotoPreview.style.backgroundImage =
+              `url("${pendingNewGroupPhoto}")`;
+
+            newGroupPhotoPreview.classList.add(
+              "has-photo"
+            );
+
+            newGroupPhotoLetter.hidden = true;
+
+            if (removeNewGroupPhoto) {
+              removeNewGroupPhoto.hidden = false;
+            }
+
+          };
+
+          reader.onerror = () => {
+            alert("Unable to prepare the cropped group photo.");
+            newGroupPhotoInput.value = "";
+          };
+
+          reader.readAsDataURL(croppedFile);
+
+        } catch (error) {
+
+          console.error(
+            "New group photo cropping failed:",
+            error
+          );
+
+          alert(
+            error.message || "Unable to crop group photo."
+          );
+
+          newGroupPhotoInput.value = "";
+
+        }
 
       }
     );
