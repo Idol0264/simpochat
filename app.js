@@ -7369,7 +7369,7 @@ function attachMessageLongPress() {
 /* ---------------------------------------------------------
    SEND MESSAGE
    --------------------------------------------------------- */
-const groupTextSendLocks = new Set();
+
 async function sendMessage() {
    
 if (state.screen === "temporary-chat") {
