@@ -31909,3 +31909,394 @@ function simpoPrompt(message, defaultValue = "") {
   });
 
 })();
+
+
+/* =========================================
+   SIMPOCHAT — SHARED SQUARE PHOTO CROPPER
+   ========================================= */
+
+(() => {
+  if (window.simpoSquarePhotoCropperInstalled) return;
+  window.simpoSquarePhotoCropperInstalled = true;
+
+  window.simpoOpenSquarePhotoCropper = function (file) {
+    return new Promise((resolve) => {
+      if (!file || !file.type || !file.type.startsWith("image/")) {
+        resolve(null);
+        return;
+      }
+
+      const imageUrl = URL.createObjectURL(file);
+      const overlay = document.createElement("div");
+      overlay.className = "simpo-crop-overlay";
+
+      overlay.innerHTML = `
+        <div class="simpo-crop-panel">
+          <div class="simpo-crop-header">
+            <strong>Adjust photo</strong>
+            <button type="button" data-crop-cancel aria-label="Close">×</button>
+          </div>
+
+          <p class="simpo-crop-instruction">
+            Move the square to position your photo.
+            Drag a corner to resize it.
+          </p>
+
+          <div class="simpo-crop-stage">
+            <img class="simpo-crop-image" alt="Photo to crop">
+            <div class="simpo-crop-selection">
+              <span class="simpo-crop-handle top-left" data-corner="tl"></span>
+              <span class="simpo-crop-handle top-right" data-corner="tr"></span>
+              <span class="simpo-crop-handle bottom-left" data-corner="bl"></span>
+              <span class="simpo-crop-handle bottom-right" data-corner="br"></span>
+            </div>
+          </div>
+
+          <div class="simpo-crop-actions">
+            <button type="button" data-crop-cancel class="simpo-crop-cancel">
+              Cancel
+            </button>
+            <button type="button" data-crop-save class="simpo-crop-save">
+              Use photo
+            </button>
+          </div>
+        </div>
+      `;
+
+      const style = document.createElement("style");
+      style.textContent = `
+        .simpo-crop-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 999999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 16px;
+          background: rgba(0,0,0,.88);
+          box-sizing: border-box;
+        }
+        .simpo-crop-panel {
+          width: 100%;
+          max-width: 460px;
+          padding: 18px;
+          border-radius: 16px;
+          background: #17191e;
+          color: #fff;
+          box-sizing: border-box;
+          font-family: inherit;
+        }
+        .simpo-crop-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 17px;
+        }
+        .simpo-crop-header button {
+          border: 0;
+          background: transparent;
+          color: #fff;
+          font-size: 28px;
+          cursor: pointer;
+        }
+        .simpo-crop-instruction {
+          margin: 8px 0 14px;
+          color: #b9bdc7;
+          font-size: 12px;
+          line-height: 1.5;
+        }
+        .simpo-crop-stage {
+          position: relative;
+          width: min(100%, 420px);
+          height: min(54vh, 420px);
+          margin: 0 auto;
+          overflow: hidden;
+          background: #08090b;
+          touch-action: none;
+          user-select: none;
+        }
+        .simpo-crop-image {
+          position: absolute;
+          display: block;
+          max-width: none;
+          max-height: none;
+          pointer-events: none;
+          user-select: none;
+        }
+        .simpo-crop-selection {
+          position: absolute;
+          border: 2px solid #fff;
+          box-sizing: border-box;
+          cursor: move;
+          touch-action: none;
+          box-shadow: 0 0 0 9999px rgba(0,0,0,.52);
+        }
+        .simpo-crop-handle {
+          position: absolute;
+          width: 18px;
+          height: 18px;
+          border: 2px solid #17191e;
+          border-radius: 50%;
+          background: #fff;
+          box-sizing: border-box;
+          touch-action: none;
+        }
+        .simpo-crop-handle.top-left {
+          top: -9px; left: -9px; cursor: nwse-resize;
+        }
+        .simpo-crop-handle.top-right {
+          top: -9px; right: -9px; cursor: nesw-resize;
+        }
+        .simpo-crop-handle.bottom-left {
+          bottom: -9px; left: -9px; cursor: nesw-resize;
+        }
+        .simpo-crop-handle.bottom-right {
+          bottom: -9px; right: -9px; cursor: nwse-resize;
+        }
+        .simpo-crop-actions {
+          display: flex;
+          gap: 10px;
+          margin-top: 16px;
+        }
+        .simpo-crop-actions button {
+          flex: 1;
+          min-height: 44px;
+          border: 0;
+          border-radius: 9px;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .simpo-crop-cancel {
+          color: #fff;
+          background: #343840;
+        }
+        .simpo-crop-save {
+          color: #111;
+          background: #fff;
+        }
+      `;
+
+      document.head.appendChild(style);
+      document.body.appendChild(overlay);
+
+      const stage = overlay.querySelector(".simpo-crop-stage");
+      const img = overlay.querySelector(".simpo-crop-image");
+      const selection = overlay.querySelector(".simpo-crop-selection");
+
+      let imageBounds = null;
+      let crop = null;
+      let pointerMode = null;
+      let pointerStart = null;
+      let finished = false;
+
+      function close(result) {
+        if (finished) return;
+        finished = true;
+        URL.revokeObjectURL(imageUrl);
+        overlay.remove();
+        style.remove();
+        resolve(result || null);
+      }
+
+      overlay.querySelectorAll("[data-crop-cancel]").forEach((button) => {
+        button.addEventListener("click", () => close(null));
+      });
+
+      function drawCrop() {
+        selection.style.left = crop.x + "px";
+        selection.style.top = crop.y + "px";
+        selection.style.width = crop.size + "px";
+        selection.style.height = crop.size + "px";
+      }
+
+      function clampCrop() {
+        const minSize = 50;
+        const maxSize = Math.min(
+          imageBounds.width,
+          imageBounds.height
+        );
+
+        crop.size = Math.max(minSize, Math.min(crop.size, maxSize));
+        crop.x = Math.max(
+          imageBounds.left,
+          Math.min(crop.x, imageBounds.left + imageBounds.width - crop.size)
+        );
+        crop.y = Math.max(
+          imageBounds.top,
+          Math.min(crop.y, imageBounds.top + imageBounds.height - crop.size)
+        );
+      }
+
+      img.onload = () => {
+        const stageWidth = stage.clientWidth;
+        const stageHeight = stage.clientHeight;
+        const scale = Math.min(
+          stageWidth / img.naturalWidth,
+          stageHeight / img.naturalHeight
+        );
+
+        const width = img.naturalWidth * scale;
+        const height = img.naturalHeight * scale;
+
+        img.style.width = width + "px";
+        img.style.height = height + "px";
+        img.style.left = ((stageWidth - width) / 2) + "px";
+        img.style.top = ((stageHeight - height) / 2) + "px";
+
+        imageBounds = {
+          left: (stageWidth - width) / 2,
+          top: (stageHeight - height) / 2,
+          width,
+          height
+        };
+
+        const initialSize = Math.min(width, height) * 0.8;
+
+        crop = {
+          x: imageBounds.left + (width - initialSize) / 2,
+          y: imageBounds.top + (height - initialSize) / 2,
+          size: initialSize
+        };
+
+        drawCrop();
+      };
+
+      img.onerror = () => close(null);
+      img.src = imageUrl;
+
+      selection.addEventListener("pointerdown", (event) => {
+        if (!crop || !imageBounds) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const handle = event.target.closest("[data-corner]");
+        pointerMode = handle
+          ? handle.dataset.corner
+          : "move";
+
+        pointerStart = {
+          x: event.clientX,
+          y: event.clientY,
+          crop: { ...crop }
+        };
+
+        selection.setPointerCapture(event.pointerId);
+      });
+
+      selection.addEventListener("pointermove", (event) => {
+        if (!pointerMode || !pointerStart) return;
+
+        const dx = event.clientX - pointerStart.x;
+        const dy = event.clientY - pointerStart.y;
+        const original = pointerStart.crop;
+
+        if (pointerMode === "move") {
+          crop.x = original.x + dx;
+          crop.y = original.y + dy;
+          clampCrop();
+        } else {
+          let size;
+          let anchorX;
+          let anchorY;
+
+          if (pointerMode === "br") {
+            anchorX = original.x;
+            anchorY = original.y;
+            size = Math.max(dx, dy) + original.size;
+          } else if (pointerMode === "tl") {
+            anchorX = original.x + original.size;
+            anchorY = original.y + original.size;
+            size = original.size - Math.min(dx, dy);
+          } else if (pointerMode === "tr") {
+            anchorX = original.x;
+            anchorY = original.y + original.size;
+            size = Math.max(dx + original.size, original.size - dy);
+          } else {
+            anchorX = original.x + original.size;
+            anchorY = original.y;
+            size = Math.max(original.size - dx, dy + original.size);
+          }
+
+          const maxSize = Math.min(
+            imageBounds.width,
+            imageBounds.height
+          );
+
+          size = Math.max(50, Math.min(size, maxSize));
+
+          if (pointerMode === "br") {
+            crop.x = anchorX;
+            crop.y = anchorY;
+          } else if (pointerMode === "tl") {
+            crop.x = anchorX - size;
+            crop.y = anchorY - size;
+          } else if (pointerMode === "tr") {
+            crop.x = anchorX;
+            crop.y = anchorY - size;
+          } else {
+            crop.x = anchorX - size;
+            crop.y = anchorY;
+          }
+
+          crop.size = size;
+          clampCrop();
+        }
+
+        drawCrop();
+      });
+
+      function stopDragging() {
+        pointerMode = null;
+        pointerStart = null;
+      }
+
+      selection.addEventListener("pointerup", stopDragging);
+      selection.addEventListener("pointercancel", stopDragging);
+
+      overlay.querySelector("[data-crop-save]").addEventListener("click", () => {
+        if (!crop || !imageBounds) return;
+
+        const scaleX = img.naturalWidth / imageBounds.width;
+        const scaleY = img.naturalHeight / imageBounds.height;
+
+        const sourceX = (crop.x - imageBounds.left) * scaleX;
+        const sourceY = (crop.y - imageBounds.top) * scaleY;
+        const sourceSize = crop.size * scaleX;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 800;
+        canvas.height = 800;
+
+        const context = canvas.getContext("2d");
+        context.drawImage(
+          img,
+          sourceX,
+          sourceY,
+          sourceSize,
+          sourceSize,
+          0,
+          0,
+          800,
+          800
+        );
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            close(null);
+            return;
+          }
+
+          const croppedFile = new File(
+            [blob],
+            "simpochat-cropped-photo.jpg",
+            { type: "image/jpeg", lastModified: Date.now() }
+          );
+
+          close(croppedFile);
+        }, "image/jpeg", 0.92);
+      });
+    });
+  };
+})();
