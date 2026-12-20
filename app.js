@@ -32050,6 +32050,8 @@ function simpoPrompt(message, defaultValue = "") {
           color: #fff;
           box-sizing: border-box;
           font-family: inherit;
+          border-top: 3px solid #8b5cf6;
+          box-shadow: 0 12px 40px rgba(139,92,246,.16);
         }
         .simpo-crop-header {
           display: flex;
