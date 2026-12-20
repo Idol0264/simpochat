@@ -32106,7 +32106,8 @@ function simpoPrompt(message, defaultValue = "") {
           height: 18px;
           border: 2px solid #17191e;
           border-radius: 50%;
-          background: #fff;
+          background: #8b5cf6;
+          box-shadow: 0 0 8px rgba(139,92,246,.65);
           box-sizing: border-box;
           touch-action: none;
         }
