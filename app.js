@@ -32142,8 +32142,9 @@ function simpoPrompt(message, defaultValue = "") {
           background: #343840;
         }
         .simpo-crop-save {
-          color: #111;
-          background: #fff;
+          color: #fff;
+          background: linear-gradient(135deg, #a855f7, #7545ff);
+          box-shadow: 0 4px 14px rgba(139,92,246,.25);
         }
       `;
 
