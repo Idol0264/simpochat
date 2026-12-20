@@ -9681,7 +9681,9 @@ async function openEditGroupModal() {
     "#simpoGroupPhotoPlaceholder"
   );
 
-  groupPhotoInput.addEventListener("change", () => {
+  let croppedGroupPhotoFile = null;
+
+  groupPhotoInput.addEventListener("change", async () => {
     const file = groupPhotoInput.files?.[0];
 
     if (!file) {
@@ -9694,21 +9696,46 @@ async function openEditGroupModal() {
       return;
     }
 
-    const previewUrl = URL.createObjectURL(file);
+    try {
+      const croppedFile =
+        await window.simpoOpenSquarePhotoCropper(file);
 
-    groupPhotoPreview.src = previewUrl;
-    groupPhotoPreview.hidden = false;
+      if (!croppedFile) {
+        groupPhotoInput.value = "";
+        return;
+      }
 
-    groupPhotoPlaceholder.hidden = true;
+      croppedGroupPhotoFile = croppedFile;
 
-    /* A newly selected photo cancels photo removal. */
+      const previewUrl =
+        URL.createObjectURL(croppedFile);
 
-    const removePhotoCheckbox = form.querySelector(
-      '[name="remove_photo"]'
-    );
+      groupPhotoPreview.src = previewUrl;
+      groupPhotoPreview.hidden = false;
 
-    if (removePhotoCheckbox) {
-      removePhotoCheckbox.checked = false;
+      groupPhotoPlaceholder.hidden = true;
+
+      /* A newly selected photo cancels photo removal. */
+
+      const removePhotoCheckbox = form.querySelector(
+        '[name="remove_photo"]'
+      );
+
+      if (removePhotoCheckbox) {
+        removePhotoCheckbox.checked = false;
+      }
+
+    } catch (error) {
+      console.error(
+        "Group photo cropping failed:",
+        error
+      );
+
+      alert(
+        error.message || "Unable to crop group photo."
+      );
+
+      groupPhotoInput.value = "";
     }
   });
 
