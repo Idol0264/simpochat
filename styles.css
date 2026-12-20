@@ -14668,3 +14668,62 @@ body:has(.search-page) .fab {
 .simpo-message-comments-panel .simpo-comment-avatar {
   border-radius: 12px !important;
 }
+
+
+/* =========================================================
+   SIMPOCHAT — FORCE ALL USER PROFILE PHOTOS TO SQUARE
+   ========================================================= */
+
+/* Square avatar containers */
+.member-avatar,
+.member-avatar.tiny,
+.temporary-chat-avatar,
+.message-avatar,
+.simpo-comment-avatar,
+.simpo-reaction-avatar,
+.profile-photo-preview,
+.settings-profile .profile-avatar,
+.profile-page .profile-avatar {
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+/* Square image display without stretching */
+.member-avatar img,
+.temporary-chat-avatar img,
+.message-avatar img,
+.simpo-comment-avatar img,
+.simpo-reaction-avatar img,
+.profile-photo-preview img,
+.settings-profile .profile-avatar img,
+.profile-page .profile-avatar img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: 12px !important;
+}
+
+/* Override older circular comment-avatar rules */
+#simpoPostCommentsPanel .simpo-comment-avatar,
+.simpo-message-comments-panel .simpo-comment-avatar {
+  border-radius: 12px !important;
+}
+
+#simpoPostCommentsPanel .simpo-comment-avatar img,
+.simpo-message-comments-panel .simpo-comment-avatar img {
+  border-radius: 12px !important;
+  object-fit: contain !important;
+}
+
+/* Preserve subtle backgrounds around complete photos */
+.member-avatar.has-photo,
+.temporary-chat-avatar,
+.message-avatar,
+.simpo-comment-avatar,
+.simpo-reaction-avatar,
+.profile-photo-preview {
+  background-color: var(--surface-soft, #222222) !important;
+}
