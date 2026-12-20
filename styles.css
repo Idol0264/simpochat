@@ -14728,7 +14728,6 @@ body:has(.search-page) .fab {
   background-color: var(--surface-soft, #222222) !important;
 }
 
-
 /* FINAL FIX: POSTS PAGE AUTHOR PROFILE PHOTO */
 
 .posts-page .post-creator > .member-avatar.tiny {
