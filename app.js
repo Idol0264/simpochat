@@ -7408,8 +7408,40 @@ if (state.screen === "temporary-chat") {
   pendingReplyMessageId = null;
   activeMessageActionId = null;
 
-  saveState();
-  renderGroupChat();
+saveState();
+
+if (
+  state.screen === "group-chat" &&
+  state.selectedGroup === group.id
+) {
+  const messagesBox =
+    document.querySelector("#messages");
+
+  if (messagesBox) {
+    messagesBox.querySelector(".chat-empty")?.remove();
+
+    const optimisticMessage =
+      state.messages[group.id].find(
+        message => message.id === pendingId
+      );
+
+    if (optimisticMessage) {
+      messagesBox.insertAdjacentHTML(
+        "beforeend",
+        renderMessage(optimisticMessage, group)
+      );
+    }
+
+    messagesBox.scrollTop =
+      messagesBox.scrollHeight;
+  }
+
+  document.querySelector(
+    ".reply-composer-preview"
+  )?.remove();
+
+  input.focus({ preventScroll: true });
+}
 
   try {
     const response = await fetch(SIMPOCHAT_ACCESS_URL, {
