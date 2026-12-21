@@ -7487,7 +7487,13 @@ if (messagesBox) {
     }
 
     saveState();
-    renderGroupChat();
+
+    if (
+      state.screen === "group-chat" &&
+      state.selectedGroup === group.id
+    ) {
+      renderGroupChat();
+    }
 
   } catch (error) {
     console.error("SimpoChat sendMessage error:", error);
