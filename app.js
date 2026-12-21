@@ -7509,7 +7509,13 @@ if (messagesBox) {
     }
 
     saveState();
-    renderGroupChat();
+
+    if (
+      state.screen === "group-chat" &&
+      state.selectedGroup === group.id
+    ) {
+      renderGroupChat();
+    }
 
   }
 }
