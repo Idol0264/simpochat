@@ -5100,6 +5100,18 @@ function renderGroupChat(
   options = {}
 ) {
 
+  const existingMessageInput =
+    document.querySelector("#messageInput");
+
+  const savedMessageDraft =
+    existingMessageInput?.dataset.groupId === state.selectedGroup
+      ? existingMessageInput.value
+      : "";
+
+  const shouldRestoreMessageFocus =
+    existingMessageInput?.dataset.groupId === state.selectedGroup &&
+    document.activeElement === existingMessageInput;
+
   const temporaryChatFab =
     document.querySelector(
       "#temporaryChatFab"
