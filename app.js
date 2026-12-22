@@ -7551,31 +7551,28 @@ const messageRow = Array.from(
 );
 
 if (messageRow) {
-  messageRow.dataset.messageId = savedMessage.id;
-
-  messageRow.querySelectorAll(
-    "[data-message-id]"
-  ).forEach(element => {
-    element.dataset.messageId = savedMessage.id;
-  });
-
   const messageTime =
     messageRow.querySelector(".message-time");
 
   if (messageTime) {
     messageTime.classList.remove(
-      "message-time-pending",
+      "message-time-pending"
+    );
+
+    messageTime.classList.add(
       "message-time-failed"
     );
 
-    messageTime.textContent =
-      formatTime(savedMessage.createdAt);
+    messageTime.innerHTML = `
+      <button
+        type="button"
+        class="message-failed-label"
+        data-retry-message="${pendingId}"
+      >Not sent · Tap to resend</button>
+    `;
   }
 }
-  
-  }
-}
-
+     
 
 async function sendTemporaryChatText() {
 
