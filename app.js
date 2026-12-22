@@ -7572,7 +7572,9 @@ if (messageRow) {
     `;
   }
 }
-     
+
+  }
+}
 
 async function sendTemporaryChatText() {
 
