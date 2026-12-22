@@ -7494,15 +7494,38 @@ if (
       messages.push(savedMessage);
     }
 
-    saveState();
+saveState();
 
-   if (
-      state.screen === "group-chat" &&
-      state.selectedGroup === group.id &&
-      document.activeElement?.id !== "messageInput"
-   ) {
-      renderGroupChat();
-   }
+const messageRow = Array.from(
+  document.querySelectorAll(
+    "#messages .message-row"
+  )
+).find(
+  row => row.dataset.messageId === pendingId
+);
+
+if (messageRow) {
+  messageRow.dataset.messageId = savedMessage.id;
+
+  messageRow.querySelectorAll(
+    "[data-message-id]"
+  ).forEach(element => {
+    element.dataset.messageId = savedMessage.id;
+  });
+
+  const messageTime =
+    messageRow.querySelector(".message-time");
+
+  if (messageTime) {
+    messageTime.classList.remove(
+      "message-time-pending",
+      "message-time-failed"
+    );
+
+    messageTime.textContent =
+      formatTime(savedMessage.createdAt);
+  }
+}
 
   } catch (error) {
     console.error("SimpoChat sendMessage error:", error);
@@ -7517,16 +7540,39 @@ if (
       failedMessage.failed = true;
     }
 
-    saveState();
+saveState();
 
-   if (
-      state.screen === "group-chat" &&
-      state.selectedGroup === group.id &&
-      document.activeElement?.id !== "messageInput"
-   ) {
-      renderGroupChat();
-   }
+const messageRow = Array.from(
+  document.querySelectorAll(
+    "#messages .message-row"
+  )
+).find(
+  row => row.dataset.messageId === pendingId
+);
 
+if (messageRow) {
+  messageRow.dataset.messageId = savedMessage.id;
+
+  messageRow.querySelectorAll(
+    "[data-message-id]"
+  ).forEach(element => {
+    element.dataset.messageId = savedMessage.id;
+  });
+
+  const messageTime =
+    messageRow.querySelector(".message-time");
+
+  if (messageTime) {
+    messageTime.classList.remove(
+      "message-time-pending",
+      "message-time-failed"
+    );
+
+    messageTime.textContent =
+      formatTime(savedMessage.createdAt);
+  }
+}
+  
   }
 }
 
