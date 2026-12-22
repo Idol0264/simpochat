@@ -7636,6 +7636,7 @@ async function sendTemporaryChatText() {
   });
 
   input.value = "";
+  input.blur();
 
   pendingReplyMessageId = null;
   activeMessageActionId = null;
