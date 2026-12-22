@@ -11848,6 +11848,7 @@ async function renderTemporaryChat(
 
         <textarea
           id="messageInput"
+          data-conversation-id="${esc(conversationId)}"
           rows="1"
           autocomplete="off"
           placeholder="Message ${esc(member.name)}"
