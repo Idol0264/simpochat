@@ -11691,9 +11691,17 @@ async function renderTemporaryChat(
     document.documentElement.scrollTop ||
     0;
 
-  const savedMessagesScrollTop =
-    document.querySelector("#messages")?.scrollTop ||
-    0;
+  const existingMessageInput =
+    document.querySelector("#messageInput");
+
+  const savedMessageDraft =
+    existingMessageInput?.dataset.conversationId === conversationId
+      ? existingMessageInput.value
+      : "";
+
+  const shouldRestoreMessageFocus =
+    existingMessageInput?.dataset.conversationId === conversationId &&
+    document.activeElement === existingMessageInput;
 
   // Prevent an older request from rendering the wrong chat.
   if (
