@@ -5388,6 +5388,7 @@ const isManagedAnnouncementGroup =
         
         <textarea
         id="messageInput"
+        data-group-id="${esc(group.id)}"
         rows="1"
         autocomplete="off"
         placeholder="Message ${esc(group.name)}"
