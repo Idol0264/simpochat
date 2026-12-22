@@ -7466,7 +7466,7 @@ if (
     ".reply-composer-preview"
   )?.remove();
 
-  input.focus({ preventScroll: true });
+    input.blur();
 }
 
   try {
