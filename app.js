@@ -11690,7 +11690,11 @@ async function renderTemporaryChat(
     window.scrollY ||
     document.documentElement.scrollTop ||
     0;
-
+   
+  const savedMessagesScrollTop =
+    document.querySelector("#messages")?.scrollTop ||
+    0;
+   
   const existingMessageInput =
     document.querySelector("#messageInput");
 
