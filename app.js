@@ -11876,6 +11876,19 @@ async function renderTemporaryChat(
     </div>
   `;
 
+  const refreshedMessageInput =
+    document.querySelector("#messageInput");
+
+  if (refreshedMessageInput) {
+    refreshedMessageInput.value = savedMessageDraft;
+
+    if (shouldRestoreMessageFocus) {
+      refreshedMessageInput.focus({
+        preventScroll: true
+      });
+    }
+  }
+
   resetSimpoVoiceButtons();
    
   const form = document.querySelector("#messageForm");
