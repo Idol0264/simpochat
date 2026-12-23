@@ -3,7 +3,7 @@
 
 "use strict";
 
-const CACHE_NAME = "simpochat-shell-v19";
+const CACHE_NAME = "simpochat-shell-v20";
 
 const APP_SHELL = [
   "./",
