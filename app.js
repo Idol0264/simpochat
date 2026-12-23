@@ -11889,7 +11889,17 @@ async function renderTemporaryChat(
         }
 
       </div>
-
+      
+      <button
+        type="button"
+        class="chat-scroll-down"
+        id="temporaryChatScrollDown"
+        aria-label="Go to newest messages"
+        title="Newest messages"
+      >
+        ⌄
+      </button>
+      
       ${
         pendingReplyMessageId
           ? (() => {
