@@ -11656,7 +11656,47 @@ const group =
    --------------------------------------------------------- */
 
 function scrollTemporaryChatToLatest(conversationId) {
+
   requestAnimationFrame(() => {
+
+    requestAnimationFrame(() => {
+
+      if (
+        state.screen !== "temporary-chat" ||
+        state.selectedTemporaryChatId !== conversationId
+      ) {
+        return;
+      }
+
+      const messagesBox =
+        document.querySelector("#messages");
+
+      if (messagesBox) {
+        messagesBox.scrollTop =
+          messagesBox.scrollHeight;
+      }
+
+    });
+
+  });
+
+}
+
+
+function bindTemporaryChatScrollButton(conversationId) {
+
+  const messagesBox =
+    document.querySelector("#messages");
+
+  const button =
+    document.querySelector("#temporaryChatScrollDown");
+
+  if (!messagesBox || !button) {
+    return;
+  }
+
+  function updateButton() {
+
     if (
       state.screen !== "temporary-chat" ||
       state.selectedTemporaryChatId !== conversationId
@@ -11664,12 +11704,49 @@ function scrollTemporaryChatToLatest(conversationId) {
       return;
     }
 
-    const messagesBox = document.querySelector("#messages");
+    const distanceFromBottom =
+      messagesBox.scrollHeight -
+      (
+        messagesBox.scrollTop +
+        messagesBox.clientHeight
+      );
 
-    if (messagesBox) {
-      messagesBox.scrollTop = messagesBox.scrollHeight;
+    button.classList.toggle(
+      "visible",
+      distanceFromBottom > 100
+    );
+
+  }
+
+  messagesBox.addEventListener(
+    "scroll",
+    updateButton,
+    {
+      passive: true
     }
-  });
+  );
+
+  button.addEventListener(
+    "click",
+    () => {
+
+      if (
+        state.screen !== "temporary-chat" ||
+        state.selectedTemporaryChatId !== conversationId
+      ) {
+        return;
+      }
+
+      messagesBox.scrollTo({
+        top: messagesBox.scrollHeight,
+        behavior: "smooth"
+      });
+
+    }
+  );
+
+  requestAnimationFrame(updateButton);
+
 }
 
 
