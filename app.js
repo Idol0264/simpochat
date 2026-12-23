@@ -30260,7 +30260,68 @@ const response =
   }
 
   saveState();
+     
+  // The account and joined groups are now ready.
+  simpoNotificationAppReady = true;
 
+  // Read notification destination when the app opens from closed.
+  const notificationParams =
+    new URLSearchParams(window.location.search);
+
+  const notificationChatType =
+    notificationParams.get("simpochatChatType");
+
+  const notificationChatId =
+    notificationParams.get("simpochatChatId");
+
+  const notificationMessageId =
+    notificationParams.get("simpochatMessageId") || "";
+
+  // Remove only notification parameters from the address.
+  if (notificationChatType && notificationChatId) {
+
+    const cleanUrl = new URL(window.location.href);
+
+    cleanUrl.searchParams.delete("simpochatChatType");
+    cleanUrl.searchParams.delete("simpochatChatId");
+    cleanUrl.searchParams.delete("simpochatMessageId");
+
+    history.replaceState(
+      {},
+      document.title,
+      cleanUrl.pathname +
+        cleanUrl.search +
+        cleanUrl.hash
+    );
+
+    simpoPendingNotificationTarget = {
+      chatType: notificationChatType,
+      chatId: notificationChatId,
+      messageId: notificationMessageId
+    };
+
+  }
+
+  // Open the notification destination before normal startup routing.
+  if (simpoPendingNotificationTarget) {
+
+    const target = simpoPendingNotificationTarget;
+
+    simpoPendingNotificationTarget = null;
+
+    const notificationOpened =
+      await simpoOpenNotificationChat(
+        target.chatType,
+        target.chatId,
+        target.messageId
+      );
+
+    if (notificationOpened) {
+      return;
+    }
+
+  }
+     
   if (
     state.screen === "group-chat" &&
     state.selectedGroup &&
