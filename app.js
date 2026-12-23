@@ -29904,6 +29904,206 @@ function renderBusinessGroupVerification(token) {
   });
 }
 
+/* =========================================================
+   SIMPOCHAT — OPEN CHAT FROM PHONE NOTIFICATION
+   ========================================================= */
+
+let simpoNotificationAppReady = false;
+let simpoPendingNotificationTarget = null;
+let simpoNotificationOpenVersion = 0;
+
+
+async function simpoOpenNotificationChat(
+  chatType,
+  chatId,
+  messageId = ""
+) {
+
+  if (
+    !chatId ||
+    !["group", "temporary"].includes(chatType)
+  ) {
+    return false;
+  }
+
+  if (!simpoNotificationAppReady) {
+
+    simpoPendingNotificationTarget = {
+      chatType,
+      chatId,
+      messageId
+    };
+
+    return false;
+  }
+
+  const requestVersion =
+    ++simpoNotificationOpenVersion;
+
+  try {
+
+    if (chatType === "group") {
+
+      const group = state.groups.find(
+        item => item.id === chatId
+      );
+
+      if (!group) {
+        console.warn(
+          "Notification group is not available to this account."
+        );
+
+        return false;
+      }
+
+      state.screen = "group-chat";
+      state.selectedGroup = chatId;
+
+      await loadGroupMessages(chatId);
+
+      if (requestVersion !== simpoNotificationOpenVersion) {
+        return false;
+      }
+
+      render();
+
+      startGroupMessageRefresh(chatId);
+
+    }
+
+
+    if (chatType === "temporary") {
+
+      await syncTemporaryChatInvites();
+
+      if (requestVersion !== simpoNotificationOpenVersion) {
+        return false;
+      }
+
+      const chat = safeArray(
+        state.temporaryChats
+      ).find(item => item.id === chatId);
+
+      if (!chat) {
+
+        console.warn(
+          "Notification private conversation was not found."
+        );
+
+        return false;
+      }
+
+      state.screen = "temporary-chat";
+      state.selectedTemporaryChatId = chatId;
+
+      await loadTemporaryChatMessages(chatId);
+
+      if (requestVersion !== simpoNotificationOpenVersion) {
+        return false;
+      }
+
+      await renderTemporaryChat(chatId, {
+        skipLoad: true,
+        autoScroll: true
+      });
+
+    }
+
+
+    saveState();
+
+    // Move to the exact message that triggered the notification.
+    requestAnimationFrame(() => {
+
+      requestAnimationFrame(() => {
+
+        const messagesBox =
+          document.querySelector("#messages");
+
+        if (!messagesBox) return;
+
+        const targetMessage =
+          messageId
+            ? Array.from(
+                messagesBox.querySelectorAll(
+                  "[data-message-id]"
+                )
+              ).find(element =>
+                element.dataset.messageId === messageId
+              )
+            : null;
+
+        if (targetMessage) {
+
+          targetMessage.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+          });
+
+          targetMessage.style.transition =
+            "background-color 0.4s ease";
+
+          targetMessage.style.backgroundColor =
+            "rgba(112, 64, 255, 0.18)";
+
+          setTimeout(() => {
+            targetMessage.style.backgroundColor = "";
+          }, 2500);
+
+        } else {
+
+          messagesBox.scrollTop =
+            messagesBox.scrollHeight;
+
+        }
+
+      });
+
+    });
+
+    return true;
+
+  } catch (error) {
+
+    console.error(
+      "Unable to open notification conversation:",
+      error
+    );
+
+    return false;
+
+  }
+
+}
+
+
+// Receive notification taps while SimpoChat is already open.
+if ("serviceWorker" in navigator) {
+
+  navigator.serviceWorker.addEventListener(
+    "message",
+    event => {
+
+      const data = event.data || {};
+
+      if (
+        data.type !==
+        "simpochat-open-notification-chat"
+      ) {
+        return;
+      }
+
+      void simpoOpenNotificationChat(
+        data.chatType,
+        data.chatId,
+        data.messageId || ""
+      );
+
+    }
+  );
+
+}
+
 async function startSimpoChat() {
 
   const businessVerificationToken =
