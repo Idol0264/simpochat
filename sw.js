@@ -289,6 +289,7 @@ self.addEventListener("push", event => {
         data: {
           chatType: payload.chatType,
           chatId: payload.chatId,
+          messageId: payload.messageId || "",
           tag
         }
       }
