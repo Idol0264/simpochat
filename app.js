@@ -11993,8 +11993,10 @@ async function renderTemporaryChat(
   initializeSimpoAudioPlayers();
 
 const messagesBox =
+   
   document.querySelector("#messages");
-
+bindTemporaryChatScrollButton(conversationId);
+   
 if (messagesBox && autoScroll) {
 
   messagesBox.scrollTop =
