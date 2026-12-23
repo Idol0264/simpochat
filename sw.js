@@ -303,10 +303,13 @@ self.addEventListener("push", event => {
 
 self.addEventListener("notificationclick", event => {
 
+  event.notification.close();
+
   const data = event.notification.data || {};
 
   const chatType = data.chatType;
   const chatId = data.chatId;
+  const messageId = data.messageId || "";
 
   if (
     !chatId ||
@@ -330,6 +333,13 @@ self.addEventListener("notificationclick", event => {
     chatId
   );
 
+  if (messageId) {
+    targetUrl.searchParams.set(
+      "simpochatMessageId",
+      messageId
+    );
+  }
+
   event.waitUntil((async () => {
 
     const windows = await self.clients.matchAll({
@@ -348,7 +358,8 @@ self.addEventListener("notificationclick", event => {
       existingWindow.postMessage({
         type: "simpochat-open-notification-chat",
         chatType,
-        chatId
+        chatId,
+        messageId
       });
 
       return;
