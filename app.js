@@ -11657,24 +11657,38 @@ const group =
 
 function scrollTemporaryChatToLatest(conversationId) {
 
+  const scrollToBottom = () => {
+
+    if (
+      state.screen !== "temporary-chat" ||
+      state.selectedTemporaryChatId !== conversationId
+    ) {
+      return;
+    }
+
+    const messagesBox =
+      document.querySelector("#messages");
+
+    if (messagesBox) {
+      messagesBox.scrollTop =
+        messagesBox.scrollHeight;
+    }
+
+  };
+
+
   requestAnimationFrame(() => {
+
+    scrollToBottom();
 
     requestAnimationFrame(() => {
 
-      if (
-        state.screen !== "temporary-chat" ||
-        state.selectedTemporaryChatId !== conversationId
-      ) {
-        return;
-      }
+      scrollToBottom();
 
-      const messagesBox =
-        document.querySelector("#messages");
-
-      if (messagesBox) {
-        messagesBox.scrollTop =
-          messagesBox.scrollHeight;
-      }
+      setTimeout(
+        scrollToBottom,
+        100
+      );
 
     });
 
