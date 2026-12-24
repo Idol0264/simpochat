@@ -9262,15 +9262,14 @@ function renderGroupProfile() {
           : "☆ Star"
       }
     </button>
-
-
+    
     <button
       class="secondary-btn"
-      data-action="group-chat"
+      data-action="share-group"
     >
-      Open Chat
+      ↗ Share Group
     </button>
-
+    
   </div>
 
 </div>
