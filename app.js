@@ -25960,6 +25960,13 @@ case "admin-create-verified-business-group": {
 
       break;
 
+        
+    case "share-group":
+
+      await copyGroupInviteLink();
+
+      break;
+        
 
     case "leave-group":
 
