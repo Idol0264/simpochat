@@ -9052,6 +9052,78 @@ if (voiceButton) {
 
 
 /* ---------------------------------------------------------
+   COPY GROUP INVITATION LINK
+   --------------------------------------------------------- */
+
+async function copyGroupInviteLink() {
+
+  const group = getGroup(state.selectedGroup);
+
+  if (!group || !group.id) {
+    alert("Could not find this group.");
+    return;
+  }
+
+  const inviteUrl = new URL(
+    window.location.origin + window.location.pathname
+  );
+
+  inviteUrl.searchParams.set("joinGroup", group.id);
+
+  const inviteLink = inviteUrl.toString();
+
+  try {
+
+    if (
+      navigator.clipboard &&
+      window.isSecureContext
+    ) {
+
+      await navigator.clipboard.writeText(inviteLink);
+
+    } else {
+
+      const copyInput = document.createElement("textarea");
+
+      copyInput.value = inviteLink;
+      copyInput.style.position = "fixed";
+      copyInput.style.opacity = "0";
+
+      document.body.appendChild(copyInput);
+
+      copyInput.select();
+
+      const copied = document.execCommand("copy");
+
+      copyInput.remove();
+
+      if (!copied) {
+        throw new Error("Copy failed");
+      }
+
+    }
+
+    alert(
+      "Group invitation link copied! Share it with anyone you want to invite."
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Group invitation link copy failed:",
+      error
+    );
+
+    alert(
+      "Unable to copy the group link. Please try again."
+    );
+
+  }
+
+}
+
+
+/* ---------------------------------------------------------
    GROUP PROFILE
    --------------------------------------------------------- */
 
