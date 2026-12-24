@@ -14748,12 +14748,3 @@ body:has(.search-page) .fab {
   border-radius: 7px !important;
   object-fit: cover !important;
 }
-
-/* TEMPORARY CHAT — KEEP NEWEST MESSAGES AT THE BOTTOM */
-
-.temporary-private-chat .messages::before {
-  content: "";
-  display: block;
-  flex: 1 0 0;
-  min-height: 0;
-}
