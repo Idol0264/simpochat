@@ -30502,7 +30502,44 @@ const response =
     }
 
   }
-     
+
+  // Process a group invitation after account setup and login.
+  const invitationParams =
+    new URLSearchParams(window.location.search);
+
+  const invitedGroupId =
+    invitationParams.get("joinGroup");
+
+  if (invitedGroupId) {
+
+    // Remove only the invitation parameter.
+    const cleanUrl =
+      new URL(window.location.href);
+
+    cleanUrl.searchParams.delete("joinGroup");
+
+    history.replaceState(
+      {},
+      document.title,
+      cleanUrl.pathname +
+        cleanUrl.search +
+        cleanUrl.hash
+    );
+
+    // Show the Discover screen while the join is processed.
+    state.screen = "search";
+    state.searchQuery = "";
+
+    saveState();
+    render();
+
+    // Reuse the existing Supabase group-joining process.
+    await requestToJoinGroup(invitedGroupId);
+
+    return;
+
+  }
+
   if (
     state.screen === "group-chat" &&
     state.selectedGroup &&
