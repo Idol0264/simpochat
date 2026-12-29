@@ -2266,33 +2266,6 @@ function setScreen(name) {
   render();
 }
 
-function goBack() {
-
-  if (
-    state.screen === "group-chat" ||
-    state.screen === "group-profile"
-  ) {
-
-    stopGroupMessageRefresh();
-     
-    state.screen = "home";
-  } else {
-
-    state.screen =
-      state.previousScreen &&
-      state.previousScreen !==
-        state.screen
-        ? state.previousScreen
-        : "home";
-  }
-
-  state.selectionMode = false;
-  state.selectedItems = [];
-
-  saveState();
-
-  render();
-}
 
 /* =========================================================
    SIMPOCHAT — SECTION 2/5
