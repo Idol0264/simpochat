@@ -26334,7 +26334,7 @@ function trackSimpoChatScreenNavigation() {
 
 async function goBack() {
 
-  // Close an open in-app modal first.
+  // Close an open modal before leaving the page.
   if (
     typeof modalRoot !== "undefined" &&
     modalRoot.innerHTML.trim()
@@ -26343,41 +26343,57 @@ async function goBack() {
     return;
   }
 
-  // Invalidate any group-opening request still in progress.
+  // Invalidate any group-opening request still running.
   ++openGroupRequestVersion;
 
-  // Mark group messages as read in the background.
-  // Do not make navigation wait for the server.
+  // Mark group messages as read without blocking navigation.
   if (
     state.screen === "group-chat" &&
     state.selectedGroup
   ) {
-    const groupIdToMarkRead =
-      state.selectedGroup;
-
-    void markGroupAsRead(groupIdToMarkRead);
+    void markGroupAsRead(
+      state.selectedGroup
+    );
   }
 
   const navigationStack =
     window.simpoChatNavigationStack;
 
-  // Return to the screen immediately before this one.
   if (
     Array.isArray(navigationStack) &&
     navigationStack.length > 1
   ) {
 
+    const previousEntry =
+      navigationStack[
+        navigationStack.length - 2
+      ];
+
     window.simpoChatNavigationBackInProgress =
       true;
 
-    const previousEntry =
-      navigationStack[navigationStack.length - 2];
+    if (typeof previousEntry === "string") {
 
-    // Support both the old and new history formats.
-    state.screen =
-      typeof previousEntry === "string"
-        ? previousEntry
-        : previousEntry.screen;
+      state.screen = previousEntry;
+
+    } else {
+
+      // Restore the complete previous page.
+      state.screen = previousEntry.screen;
+
+      state.selectedGroup =
+        previousEntry.selectedGroup || null;
+
+      state.selectedTemporaryChatId =
+        previousEntry.selectedTemporaryChatId || null;
+
+      state.temporaryChatTab =
+        previousEntry.temporaryChatTab || "messages";
+
+      state.postFilter =
+        previousEntry.postFilter || "all";
+
+    }
 
   } else {
 
