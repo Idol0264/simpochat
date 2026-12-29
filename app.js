@@ -3233,6 +3233,8 @@ async function openGroup(id) {
     state.selectedGroup = id;
     state.screen = "group-chat";
 
+    trackSimpoChatScreenNavigation();
+     
     state.selectionMode = false;
     state.selectedItems = [];
 
