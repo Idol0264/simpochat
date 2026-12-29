@@ -26150,6 +26150,7 @@ case "admin-create-verified-business-group": {
 /* ---------------------------------------------------------
    NAVIGATION BACK
    --------------------------------------------------------- */
+
 function trackSimpoChatScreenNavigation() {
 
   if (
@@ -26161,13 +26162,22 @@ function trackSimpoChatScreenNavigation() {
 
   const currentScreen = state.screen;
 
-  // Read the current page's scroll position.
-  const currentScrollY =
-    window.scrollY ||
-    document.documentElement.scrollTop ||
-    0;
+  function createNavigationEntry() {
+    return {
+      screen: state.screen,
+      selectedGroup: state.selectedGroup || null,
+      selectedTemporaryChatId:
+        state.selectedTemporaryChatId || null,
+      temporaryChatTab:
+        state.temporaryChatTab || "messages",
+      postFilter: state.postFilter || "all",
+      scrollY:
+        window.scrollY ||
+        document.documentElement.scrollTop ||
+        0
+    };
+  }
 
-  // Create the navigation history on first use.
   if (
     !Array.isArray(
       window.simpoChatNavigationStack
@@ -26175,23 +26185,54 @@ function trackSimpoChatScreenNavigation() {
   ) {
 
     window.simpoChatNavigationStack = [
-      {
-        screen: currentScreen,
-        scrollY: currentScrollY
-      }
+      createNavigationEntry()
     ];
 
     window.simpoChatLastTrackedScreen =
       currentScreen;
 
-    return;
   }
 
   const navigationStack =
     window.simpoChatNavigationStack;
 
-  // Convert older screen-name entries into
-  // the new format.
+  // Keep the current page's scroll position
+  // updated while the user scrolls.
+  if (
+    !window.simpoChatScrollTrackingInstalled
+  ) {
+
+    window.simpoChatScrollTrackingInstalled = true;
+
+    window.addEventListener(
+      "scroll",
+      () => {
+
+        const stack =
+          window.simpoChatNavigationStack;
+
+        if (
+          !Array.isArray(stack) ||
+          !stack.length
+        ) {
+          return;
+        }
+
+        const currentEntry =
+          stack[stack.length - 1];
+
+        currentEntry.scrollY =
+          window.scrollY ||
+          document.documentElement.scrollTop ||
+          0;
+
+      },
+      { passive: true }
+    );
+
+  }
+
+  // Upgrade older history entries.
   for (
     let i = 0;
     i < navigationStack.length;
@@ -26204,30 +26245,48 @@ function trackSimpoChatScreenNavigation() {
 
       navigationStack[i] = {
         screen: navigationStack[i],
+        selectedGroup: null,
+        selectedTemporaryChatId: null,
+        temporaryChatTab: "messages",
+        postFilter: "all",
         scrollY: 0
       };
 
     }
+
   }
 
-  // No screen change: do not modify history.
+  // No screen change: refresh the current page context.
   if (
     currentScreen ===
     window.simpoChatLastTrackedScreen
   ) {
+
+    if (navigationStack.length) {
+
+      const currentEntry =
+        navigationStack[
+          navigationStack.length - 1
+        ];
+
+      currentEntry.selectedGroup =
+        state.selectedGroup || null;
+
+      currentEntry.selectedTemporaryChatId =
+        state.selectedTemporaryChatId || null;
+
+      currentEntry.temporaryChatTab =
+        state.temporaryChatTab || "messages";
+
+      currentEntry.postFilter =
+        state.postFilter || "all";
+
+    }
+
     return;
   }
 
-  // Save the page we are leaving.
-  if (navigationStack.length > 0) {
-
-    navigationStack[
-      navigationStack.length - 1
-    ].scrollY = currentScrollY;
-
-  }
-
-  // Back navigation: remove the page we left.
+  // Back navigation: remove the page being left.
   if (
     window.simpoChatNavigationBackInProgress
   ) {
@@ -26244,26 +26303,22 @@ function trackSimpoChatScreenNavigation() {
         navigationStack.length - 1
       ];
 
-    // Restore the previous page's scroll position
-    // after its screen content has rendered.
     requestAnimationFrame(() => {
 
       window.scrollTo(
         0,
-        previousPage.scrollY || 0
+        previousPage?.scrollY || 0
       );
 
     });
 
   } else {
 
-    // Normal navigation: add the new page.
-    navigationStack.push({
-      screen: currentScreen,
-      scrollY: 0
-    });
+    // Normal navigation: remember the new page.
+    navigationStack.push(
+      createNavigationEntry()
+    );
 
-    // Keep the history from growing indefinitely.
     if (navigationStack.length > 50) {
       navigationStack.shift();
     }
