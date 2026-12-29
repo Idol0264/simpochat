@@ -26161,13 +26161,24 @@ function trackSimpoChatScreenNavigation() {
 
   const currentScreen = state.screen;
 
+  // Read the current page's scroll position.
+  const currentScrollY =
+    window.scrollY ||
+    document.documentElement.scrollTop ||
+    0;
+
+  // Create the navigation history on first use.
   if (
     !Array.isArray(
       window.simpoChatNavigationStack
     )
   ) {
+
     window.simpoChatNavigationStack = [
-      currentScreen
+      {
+        screen: currentScreen,
+        scrollY: currentScrollY
+      }
     ];
 
     window.simpoChatLastTrackedScreen =
@@ -26176,6 +26187,30 @@ function trackSimpoChatScreenNavigation() {
     return;
   }
 
+  const navigationStack =
+    window.simpoChatNavigationStack;
+
+  // Convert older screen-name entries into
+  // the new format.
+  for (
+    let i = 0;
+    i < navigationStack.length;
+    i++
+  ) {
+
+    if (
+      typeof navigationStack[i] === "string"
+    ) {
+
+      navigationStack[i] = {
+        screen: navigationStack[i],
+        scrollY: 0
+      };
+
+    }
+  }
+
+  // No screen change: do not modify history.
   if (
     currentScreen ===
     window.simpoChatLastTrackedScreen
@@ -26183,6 +26218,16 @@ function trackSimpoChatScreenNavigation() {
     return;
   }
 
+  // Save the page we are leaving.
+  if (navigationStack.length > 0) {
+
+    navigationStack[
+      navigationStack.length - 1
+    ].scrollY = currentScrollY;
+
+  }
+
+  // Back navigation: remove the page we left.
   if (
     window.simpoChatNavigationBackInProgress
   ) {
@@ -26190,23 +26235,37 @@ function trackSimpoChatScreenNavigation() {
     window.simpoChatNavigationBackInProgress =
       false;
 
-    if (
-      window.simpoChatNavigationStack.length > 1
-    ) {
-      window.simpoChatNavigationStack.pop();
+    if (navigationStack.length > 1) {
+      navigationStack.pop();
     }
+
+    const previousPage =
+      navigationStack[
+        navigationStack.length - 1
+      ];
+
+    // Restore the previous page's scroll position
+    // after its screen content has rendered.
+    requestAnimationFrame(() => {
+
+      window.scrollTo(
+        0,
+        previousPage.scrollY || 0
+      );
+
+    });
 
   } else {
 
-    window.simpoChatNavigationStack.push(
-      currentScreen
-    );
+    // Normal navigation: add the new page.
+    navigationStack.push({
+      screen: currentScreen,
+      scrollY: 0
+    });
 
-    // Prevent the history from growing indefinitely.
-    if (
-      window.simpoChatNavigationStack.length > 50
-    ) {
-      window.simpoChatNavigationStack.shift();
+    // Keep the history from growing indefinitely.
+    if (navigationStack.length > 50) {
+      navigationStack.shift();
     }
 
   }
