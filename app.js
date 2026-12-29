@@ -26148,6 +26148,70 @@ case "admin-create-verified-business-group": {
 /* ---------------------------------------------------------
    NAVIGATION BACK
    --------------------------------------------------------- */
+function trackSimpoChatScreenNavigation() {
+
+  if (
+    typeof state === "undefined" ||
+    !state.screen
+  ) {
+    return;
+  }
+
+  const currentScreen = state.screen;
+
+  if (
+    !Array.isArray(
+      window.simpoChatNavigationStack
+    )
+  ) {
+    window.simpoChatNavigationStack = [
+      currentScreen
+    ];
+
+    window.simpoChatLastTrackedScreen =
+      currentScreen;
+
+    return;
+  }
+
+  if (
+    currentScreen ===
+    window.simpoChatLastTrackedScreen
+  ) {
+    return;
+  }
+
+  if (
+    window.simpoChatNavigationBackInProgress
+  ) {
+
+    window.simpoChatNavigationBackInProgress =
+      false;
+
+    if (
+      window.simpoChatNavigationStack.length > 1
+    ) {
+      window.simpoChatNavigationStack.pop();
+    }
+
+  } else {
+
+    window.simpoChatNavigationStack.push(
+      currentScreen
+    );
+
+    // Prevent the history from growing indefinitely.
+    if (
+      window.simpoChatNavigationStack.length > 50
+    ) {
+      window.simpoChatNavigationStack.shift();
+    }
+
+  }
+
+  window.simpoChatLastTrackedScreen =
+    currentScreen;
+}
 
 async function goBack() {
 
