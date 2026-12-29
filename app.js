@@ -2277,7 +2277,9 @@ function setScreen(name) {
    --------------------------------------------------------- */
 
 function render() {
-
+   
+  trackSimpoChatScreenNavigation();
+   
   startGlobalJoinRequestRefresh();
 
   startProfileSync();
