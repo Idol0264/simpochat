@@ -26215,6 +26215,7 @@ function trackSimpoChatScreenNavigation() {
     currentScreen;
 }
 
+
 async function goBack() {
 
   // Close an open in-app modal first.
@@ -26225,50 +26226,42 @@ async function goBack() {
     modalRoot.innerHTML = "";
     return;
   }
-   
-   // Invalidate any group-opening request still in progress.
-   ++openGroupRequestVersion;
-   
-// Mark messages as read in the background.
-// Do not make navigation wait for the server.
-if (
-  state.screen === "group-chat" &&
-  state.selectedGroup
-) {
-  const groupIdToMarkRead =
-    state.selectedGroup;
 
-  void markGroupAsRead(groupIdToMarkRead);
-}
+  // Invalidate any group-opening request still in progress.
+  ++openGroupRequestVersion;
 
-  // Group chat or group profile → Home.
+  // Mark group messages as read in the background.
+  // Do not make navigation wait for the server.
   if (
-    state.screen === "group-chat" ||
-    state.screen === "group-profile"
+    state.screen === "group-chat" &&
+    state.selectedGroup
   ) {
+    const groupIdToMarkRead =
+      state.selectedGroup;
 
-    state.screen = "home";
-
+    void markGroupAsRead(groupIdToMarkRead);
   }
 
-  // Group profile → Home.
-  else if (
-    state.screen === "group-profile"
+  const navigationStack =
+    window.simpoChatNavigationStack;
+
+  // Return to the screen immediately before this one.
+  if (
+    Array.isArray(navigationStack) &&
+    navigationStack.length > 1
   ) {
-
-    state.screen = "home";
-
-  }
-
-  // Other screens → Previous screen.
-  else {
+    window.simpoChatNavigationBackInProgress =
+      true;
 
     state.screen =
-      state.previousScreen &&
-      state.previousScreen !== state.screen
-        ? state.previousScreen
-        : "home";
+      navigationStack[navigationStack.length - 2];
 
+  } else {
+
+    window.simpoChatNavigationBackInProgress =
+      false;
+
+    state.screen = "home";
   }
 
   state.selectionMode = false;
