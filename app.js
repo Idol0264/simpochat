@@ -26309,11 +26309,18 @@ async function goBack() {
     Array.isArray(navigationStack) &&
     navigationStack.length > 1
   ) {
+
     window.simpoChatNavigationBackInProgress =
       true;
 
-    state.screen =
+    const previousEntry =
       navigationStack[navigationStack.length - 2];
+
+    // Support both the old and new history formats.
+    state.screen =
+      typeof previousEntry === "string"
+        ? previousEntry
+        : previousEntry.screen;
 
   } else {
 
