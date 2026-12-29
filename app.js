@@ -32560,15 +32560,59 @@ function simpoPrompt(message, defaultValue = "") {
 
   window.simpoChatBackHandlerInstalled = true;
 
-  // Create a history entry so the first phone Back
-  // can be handled inside SimpoChat.
-  window.history.pushState(
-    { simpoChatBackGuard: true },
-    "",
-    window.location.href
-  );
+  window.simpoChatLastHomeBackPress = 0;
 
-  window.addEventListener("popstate", async () => {
+  function showBackExitNotice(message) {
+
+    let notice = document.getElementById(
+      "simpo-back-exit-notice"
+    );
+
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "simpo-back-exit-notice";
+
+      Object.assign(notice.style, {
+        position: "fixed",
+        left: "50%",
+        bottom: "35px",
+        transform: "translateX(-50%)",
+        zIndex: "999999",
+        background: "#29213f",
+        color: "#ffffff",
+        padding: "13px 20px",
+        borderRadius: "12px",
+        fontSize: "14px",
+        textAlign: "center",
+        maxWidth: "85%",
+        boxShadow: "0 4px 18px rgba(0,0,0,0.25)"
+      });
+
+      document.body.appendChild(notice);
+    }
+
+    notice.textContent = message;
+    notice.style.display = "block";
+
+    clearTimeout(window.simpoBackNoticeTimer);
+
+    window.simpoBackNoticeTimer = setTimeout(() => {
+      notice.style.display = "none";
+    }, 2200);
+  }
+
+  function addBackHistoryGuard() {
+    window.history.pushState(
+      { simpoChatBackGuard: true },
+      "",
+      window.location.href
+    );
+  }
+
+  // Keep the first Back action inside SimpoChat.
+  addBackHistoryGuard();
+
+  window.addEventListener("popstate", () => {
 
     const hasOpenModal =
       typeof modalRoot !== "undefined" &&
@@ -32578,20 +32622,54 @@ function simpoPrompt(message, defaultValue = "") {
       typeof state !== "undefined" &&
       state.screen !== "home";
 
-    // At Home with no modal: allow normal app exit.
-    if (!hasOpenModal && !isNotHome) {
+    // Inside the app, Back closes the modal or
+    // returns to the previous screen.
+    if (hasOpenModal || isNotHome) {
+
+      window.simpoChatLastHomeBackPress = 0;
+
+      void goBack();
+
+      addBackHistoryGuard();
+
       return;
     }
 
-    // Close the modal or navigate to the previous screen.
-    await goBack();
+    // At Home: check whether this is the second
+    // Back press within two seconds.
+    const now = Date.now();
 
-    // Prepare the next phone Back action.
-    window.history.pushState(
-      { simpoChatBackGuard: true },
-      "",
-      window.location.href
+    const previousPress =
+      window.simpoChatLastHomeBackPress;
+
+    if (
+      previousPress &&
+      now - previousPress <= 2000
+    ) {
+
+      window.simpoChatLastHomeBackPress = 0;
+
+      showBackExitNotice(
+        "You can now close SimpoChat."
+      );
+
+      // Attempt to close the app/window.
+      // Browsers may block this for ordinary tabs.
+      window.close();
+
+      addBackHistoryGuard();
+
+      return;
+    }
+
+    // First Back press at Home.
+    window.simpoChatLastHomeBackPress = now;
+
+    showBackExitNotice(
+      "Press back again to exit SimpoChat."
     );
+
+    addBackHistoryGuard();
 
   });
 
