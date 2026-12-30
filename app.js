@@ -26461,11 +26461,30 @@ async function goBack() {
         previousEntry.postFilter || "all";
     }
 
-    // Prevent render() from adding a duplicate entry.
-    window.simpoChatNavigationBackInProgress = false;
+// Back navigation has already removed the
+// current entry. Keep the tracker synchronized.
+window.simpoChatNavigationBackInProgress = false;
 
-    window.simpoChatLastTrackedScreen =
-      state.screen;
+window.simpoChatLastTrackedScreen =
+  state.screen;
+
+// Ensure the restored screen is the final
+// entry in the navigation stack.
+if (
+  Array.isArray(window.simpoChatNavigationStack) &&
+  window.simpoChatNavigationStack.length
+) {
+  const restoredEntry =
+    window.simpoChatNavigationStack[
+      window.simpoChatNavigationStack.length - 1
+    ];
+
+  if (typeof restoredEntry === "object") {
+    restoredEntry.screen = state.screen;
+    restoredEntry.selectedGroup =
+      state.selectedGroup || null;
+  }
+}
 
   } else {
     window.simpoChatNavigationBackInProgress = false;
