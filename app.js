@@ -3258,8 +3258,6 @@ async function openGroup(id) {
   // Show cached Official and Verified Business
   // Groups immediately while Supabase refreshes.
 if (localGroup) {
-  // Record the screen being left before opening the group.
-  trackSimpoChatScreenNavigation();
 
   state.previousScreen =
     previousScreenBeforeOpen;
@@ -3267,7 +3265,39 @@ if (localGroup) {
   state.selectedGroup = id;
   state.screen = "group-chat";
 
-  trackSimpoChatScreenNavigation();
+  // Preserve the Groups screen as the first
+  // navigation destination when opening a group.
+  if (
+    previousScreenBeforeOpen === "home"
+  ) {
+
+    window.simpoChatNavigationStack = [
+      {
+        screen: "home",
+        selectedGroup: null,
+        selectedTemporaryChatId: null,
+        temporaryChatTab: "messages",
+        postFilter: "all",
+        scrollY: 0
+      },
+      {
+        screen: "group-chat",
+        selectedGroup: id,
+        selectedTemporaryChatId: null,
+        temporaryChatTab: "messages",
+        postFilter: "all",
+        scrollY: 0
+      }
+    ];
+
+    window.simpoChatLastTrackedScreen =
+      "group-chat";
+
+  } else {
+
+    trackSimpoChatScreenNavigation();
+
+  }
      
     state.selectionMode = false;
     state.selectedItems = [];
