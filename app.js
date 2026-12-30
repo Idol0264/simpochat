@@ -26452,6 +26452,32 @@ async function goBack() {
 }
 
 
+// Handle the phone/browser Back button.
+if (!window.simpoChatBackButtonInstalled) {
+
+  window.simpoChatBackButtonInstalled = true;
+
+  history.pushState(
+    { simpoChatGuard: true },
+    "",
+    location.href
+  );
+
+  window.addEventListener("popstate", () => {
+
+    history.pushState(
+      { simpoChatGuard: true },
+      "",
+      location.href
+    );
+
+    void goBack();
+
+  });
+
+}
+
+
 /* ---------------------------------------------------------
    STAR GROUP
    --------------------------------------------------------- */
