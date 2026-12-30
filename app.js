@@ -25932,28 +25932,33 @@ case "admin-create-verified-business-group": {
       break;
 
         
-    case "group-profile":
-        
-        if (
-           state.selectedGroup
-        ) {
-           /* Close the three-dot menu first. */
-           if (
-              typeof modalRoot !== "undefined"
-           ) {
-              modalRoot.innerHTML = "";
-           }
-           
-           state.screen =
-              "group-profile";
-           
-           saveState();
-           
-           render();
-        
-        }
-        
-        break;
+case "group-profile":
+
+    if (
+       state.selectedGroup
+    ) {
+       /* Close the three-dot menu first. */
+       if (
+          typeof modalRoot !== "undefined"
+       ) {
+          modalRoot.innerHTML = "";
+       }
+
+       // Record Group Chat before leaving it.
+       trackSimpoChatScreenNavigation();
+
+       state.screen =
+          "group-profile";
+
+       // Record Group Profile as the new screen.
+       trackSimpoChatScreenNavigation();
+
+       saveState();
+
+       render();
+    }
+
+    break;
 
 
     case "back":
