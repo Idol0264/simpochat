@@ -2251,18 +2251,49 @@ function setHeader(
 
 function setScreen(name) {
 
-  state.previousScreen =
-    state.screen;
+  if (!name || !state) {
+    return;
+  }
 
+  // Save the page being left.
+  const stack =
+    window.simpoChatNavigationStack;
+
+  if (
+    Array.isArray(stack) &&
+    stack.length > 0
+  ) {
+    const current =
+      stack[stack.length - 1];
+
+    if (current && typeof current === "object") {
+      current.screen = state.screen;
+      current.selectedGroup =
+        state.selectedGroup || null;
+      current.selectedTemporaryChatId =
+        state.selectedTemporaryChatId || null;
+      current.temporaryChatTab =
+        state.temporaryChatTab || "messages";
+      current.postFilter =
+        state.postFilter || "all";
+      current.scrollY =
+        window.scrollY ||
+        document.documentElement.scrollTop ||
+        0;
+    }
+  }
+
+  state.previousScreen = state.screen;
   state.screen = name;
 
   state.selectionMode = false;
   state.selectedItems = [];
 
-  modalRoot.innerHTML = "";
+  if (typeof modalRoot !== "undefined" && modalRoot) {
+    modalRoot.innerHTML = "";
+  }
 
   saveState();
-
   render();
 }
 
