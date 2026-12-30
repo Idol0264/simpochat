@@ -32828,13 +32828,23 @@ function simpoPrompt(message, defaultValue = "") {
       typeof modalRoot !== "undefined" &&
       modalRoot.innerHTML.trim();
 
-    const isNotHome =
-      typeof state !== "undefined" &&
-      state.screen !== "home";
+const isNotHome =
+  typeof state !== "undefined" &&
+  state.screen !== "home";
 
-    // Inside the app, Back closes the modal or
-    // returns to the previous screen.
-    if (hasOpenModal || isNotHome) {
+const hasPreviousScreen =
+  Array.isArray(
+    window.simpoChatNavigationStack
+  ) &&
+  window.simpoChatNavigationStack.length > 1;
+
+// Inside the app, Back closes the modal or
+// returns to the previous screen.
+if (
+  hasOpenModal ||
+  isNotHome ||
+  hasPreviousScreen
+) {
 
       window.simpoChatLastHomeBackPress = 0;
 
