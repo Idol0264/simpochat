@@ -3257,14 +3257,17 @@ async function openGroup(id) {
 
   // Show cached Official and Verified Business
   // Groups immediately while Supabase refreshes.
-  if (localGroup) {
-    state.previousScreen =
-      previousScreenBeforeOpen;
+if (localGroup) {
+  // Record the screen being left before opening the group.
+  trackSimpoChatScreenNavigation();
 
-    state.selectedGroup = id;
-    state.screen = "group-chat";
+  state.previousScreen =
+    previousScreenBeforeOpen;
 
-    trackSimpoChatScreenNavigation();
+  state.selectedGroup = id;
+  state.screen = "group-chat";
+
+  trackSimpoChatScreenNavigation();
      
     state.selectionMode = false;
     state.selectedItems = [];
