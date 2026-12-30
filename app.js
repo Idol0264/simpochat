@@ -24671,19 +24671,20 @@ case "temporary-chat-invites":
 
 case "open-temporary-chat":
 
-    // Start with a clean inbox context.
-    state.selectedTemporaryChatId = null;
+  // Record the page the user is leaving.
+  trackSimpoChatScreenNavigation();
 
-    state.screen = "temporary-chat-inbox";
+  state.selectedTemporaryChatId = null;
 
-    state.temporaryChatTab = "messages";
+  state.screen = "temporary-chat-inbox";
 
-    saveState();
+  state.temporaryChatTab = "messages";
 
-    render();
+  saveState();
 
-    break;
+  render();
 
+  break;
         
         
      case "open-posts":
