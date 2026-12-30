@@ -25964,28 +25964,19 @@ case "admin-create-verified-business-group": {
         
 case "group-profile":
 
-    if (
-       state.selectedGroup
-    ) {
-       /* Close the three-dot menu first. */
-       if (
-          typeof modalRoot !== "undefined"
-       ) {
-          modalRoot.innerHTML = "";
-       }
+    if (state.selectedGroup) {
 
-       // Record Group Chat before leaving it.
-       trackSimpoChatScreenNavigation();
+        // Close the three-dot menu first.
+        if (
+            typeof modalRoot !== "undefined"
+        ) {
+            modalRoot.innerHTML = "";
+        }
 
-       state.screen =
-          "group-profile";
+        // Navigate through the central
+        // screen navigation function.
+        setScreen("group-profile");
 
-       // Record Group Profile as the new screen.
-       trackSimpoChatScreenNavigation();
-
-       saveState();
-
-       render();
     }
 
     break;
