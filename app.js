@@ -24637,15 +24637,17 @@ case "mute-temporary-inviter":
 
   break;
 
-        
-    case "temporary-chat-messages":
-        
-        state.temporaryChatTab =
-           "messages";
-        
-        scrollTemporaryChatTo("messages");
-        
-        break;
+
+case "temporary-chat-messages":
+
+    state.temporaryChatTab = "messages";
+
+    // Save the selected inbox tab in navigation history.
+    trackSimpoChatScreenNavigation();
+
+    scrollTemporaryChatTo("messages");
+
+    break;
 
 
     case "temporary-chat-invites":
