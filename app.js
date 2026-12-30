@@ -24458,22 +24458,25 @@ if (
        EXISTING TEMPORARY CHAT
        ------------------------------------- */
 
-     if (
-       target.dataset.tempChatId
-     ) {
+if (
+  target.dataset.tempChatId
+) {
 
-       state.selectedTemporaryChatId =
-         target.dataset.tempChatId;
+  // Save the inbox before opening the conversation.
+  trackSimpoChatScreenNavigation();
 
-       state.screen =
-         "temporary-chat";
+  state.selectedTemporaryChatId =
+    target.dataset.tempChatId;
 
-       saveState();
+  state.screen =
+    "temporary-chat";
 
-       render();
+  saveState();
 
-       return;
-     }
+  render();
+
+  return;
+}
 
      
     /* -------------------------------------
