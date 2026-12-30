@@ -24666,20 +24666,22 @@ case "temporary-chat-invites":
        HOME HEADER / FLOATING BUTTONS
        ================================= */
 
-   case "open-temporary-chat":
-        
-        state.screen =
-           "temporary-chat-inbox";
-        
-        state.temporaryChatTab =
-           "messages";
-        
-        saveState();
-        
-        render();
-        
-        break;
+case "open-temporary-chat":
 
+    // Start with a clean inbox context.
+    state.selectedTemporaryChatId = null;
+
+    state.screen = "temporary-chat-inbox";
+
+    state.temporaryChatTab = "messages";
+
+    saveState();
+
+    render();
+
+    break;
+
+        
         
      case "open-posts":
 
