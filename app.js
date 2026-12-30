@@ -24650,14 +24650,16 @@ case "temporary-chat-messages":
     break;
 
 
-    case "temporary-chat-invites":
-        
-        state.temporaryChatTab =
-           "invites";
-        
-        scrollTemporaryChatTo("invites");
-        
-        break;
+case "temporary-chat-invites":
+
+    state.temporaryChatTab = "invites";
+
+    // Save the selected inbox tab in navigation history.
+    trackSimpoChatScreenNavigation();
+
+    scrollTemporaryChatTo("invites");
+
+    break;
       
 
        /* ================================
