@@ -26403,28 +26403,25 @@ async function goBack() {
   const navigationStack =
     window.simpoChatNavigationStack;
 
+  // Remove the current screen immediately.
   if (
     Array.isArray(navigationStack) &&
     navigationStack.length > 1
   ) {
+    navigationStack.pop();
 
     const previousEntry =
       navigationStack[
-        navigationStack.length - 2
+        navigationStack.length - 1
       ];
 
-    window.simpoChatNavigationBackInProgress =
-      true;
+    // Restore the previous screen and its context.
+    state.screen =
+      typeof previousEntry === "string"
+        ? previousEntry
+        : previousEntry.screen;
 
-    if (typeof previousEntry === "string") {
-
-      state.screen = previousEntry;
-
-    } else {
-
-      // Restore the complete previous page.
-      state.screen = previousEntry.screen;
-
+    if (typeof previousEntry !== "string") {
       state.selectedGroup =
         previousEntry.selectedGroup || null;
 
@@ -26436,15 +26433,19 @@ async function goBack() {
 
       state.postFilter =
         previousEntry.postFilter || "all";
-
     }
 
+    // Prevent render() from adding a duplicate entry.
+    window.simpoChatNavigationBackInProgress = false;
+
+    window.simpoChatLastTrackedScreen =
+      state.screen;
+
   } else {
-
-    window.simpoChatNavigationBackInProgress =
-      false;
-
+    window.simpoChatNavigationBackInProgress = false;
     state.screen = "home";
+
+    window.simpoChatLastTrackedScreen = "home";
   }
 
   state.selectionMode = false;
