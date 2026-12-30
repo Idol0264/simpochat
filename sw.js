@@ -10,7 +10,7 @@ const APP_SHELL = [
   "./index.html",
   "./offline.html",
   "./styles.css?v=20261201-1",
-  "./app.js?v=20261201-1",
+  "./app.js?v=20261230-1",
   "./manifest.webmanifest",
   "./icons/simpochat-icon-192.png",
   "./icons/simpochat-icon-512.png"
