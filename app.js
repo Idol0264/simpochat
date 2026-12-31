@@ -26268,8 +26268,26 @@ function trackSimpoChatScreenNavigation() {
   const navigationStack =
     window.simpoChatNavigationStack;
 
-  // Keep the current page's scroll position
-  // updated while the user scrolls.
+  // Create the initial Home history entries once.
+  if (!window.simpoChatHistoryInitialized) {
+
+    window.history.replaceState(
+      { simpoChatHomeBase: true },
+      "",
+      window.location.href
+    );
+
+    window.history.pushState(
+      { simpoChatBackGuard: true },
+      "",
+      window.location.href
+    );
+
+    window.simpoChatHistoryInitialized = true;
+
+  }
+
+  // Keep the current page's scroll position updated.
   if (
     !window.simpoChatScrollTrackingInstalled
   ) {
@@ -26328,7 +26346,7 @@ function trackSimpoChatScreenNavigation() {
 
   }
 
-  // No screen change: refresh the current page context.
+  // No screen change: update the current entry's context.
   if (
     currentScreen ===
     window.simpoChatLastTrackedScreen
@@ -26358,43 +26376,20 @@ function trackSimpoChatScreenNavigation() {
     return;
   }
 
-  // Back navigation: remove the page being left.
-  if (
-    window.simpoChatNavigationBackInProgress
-  ) {
+  // A new screen was opened.
+  // Add it to both navigation histories.
+  navigationStack.push(
+    createNavigationEntry()
+  );
 
-    window.simpoChatNavigationBackInProgress =
-      false;
+  window.history.pushState(
+    { simpoChatScreenEntry: true },
+    "",
+    window.location.href
+  );
 
-    if (navigationStack.length > 1) {
-      navigationStack.pop();
-    }
-
-    const previousPage =
-      navigationStack[
-        navigationStack.length - 1
-      ];
-
-    requestAnimationFrame(() => {
-
-      window.scrollTo(
-        0,
-        previousPage?.scrollY || 0
-      );
-
-    });
-
-  } else {
-
-    // Normal navigation: remember the new page.
-    navigationStack.push(
-      createNavigationEntry()
-    );
-
-    if (navigationStack.length > 50) {
-      navigationStack.shift();
-    }
-
+  if (navigationStack.length > 50) {
+    navigationStack.shift();
   }
 
   window.simpoChatLastTrackedScreen =
@@ -26429,11 +26424,12 @@ async function goBack() {
   const navigationStack =
     window.simpoChatNavigationStack;
 
-  // Remove the current screen immediately.
+  // Remove the current screen and restore the previous one.
   if (
     Array.isArray(navigationStack) &&
     navigationStack.length > 1
   ) {
+
     navigationStack.pop();
 
     const previousEntry =
@@ -26441,13 +26437,13 @@ async function goBack() {
         navigationStack.length - 1
       ];
 
-    // Restore the previous screen and its context.
     state.screen =
       typeof previousEntry === "string"
         ? previousEntry
         : previousEntry.screen;
 
     if (typeof previousEntry !== "string") {
+
       state.selectedGroup =
         previousEntry.selectedGroup || null;
 
@@ -26459,38 +26455,28 @@ async function goBack() {
 
       state.postFilter =
         previousEntry.postFilter || "all";
+
     }
 
-// Back navigation has already removed the
-// current entry. Keep the tracker synchronized.
-window.simpoChatNavigationBackInProgress = false;
+    window.simpoChatLastTrackedScreen =
+      state.screen;
 
-window.simpoChatLastTrackedScreen =
-  state.screen;
+    requestAnimationFrame(() => {
 
-// Ensure the restored screen is the final
-// entry in the navigation stack.
-if (
-  Array.isArray(window.simpoChatNavigationStack) &&
-  window.simpoChatNavigationStack.length
-) {
-  const restoredEntry =
-    window.simpoChatNavigationStack[
-      window.simpoChatNavigationStack.length - 1
-    ];
+      window.scrollTo(
+        0,
+        previousEntry?.scrollY || 0
+      );
 
-  if (typeof restoredEntry === "object") {
-    restoredEntry.screen = state.screen;
-    restoredEntry.selectedGroup =
-      state.selectedGroup || null;
-  }
-}
+    });
 
   } else {
-    window.simpoChatNavigationBackInProgress = false;
+
     state.screen = "home";
 
-    window.simpoChatLastTrackedScreen = "home";
+    window.simpoChatLastTrackedScreen =
+      "home";
+
   }
 
   state.selectionMode = false;
