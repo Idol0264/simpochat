@@ -32883,14 +32883,6 @@ function simpoPrompt(message, defaultValue = "") {
 
       void goBack();
 
-      // Keep Android Back inside SimpoChat
-      // after restoring the previous screen.
-      window.history.pushState(
-        { simpoChatScreenEntry: true },
-        "",
-        window.location.href
-      );
-
       return;
     }
 
