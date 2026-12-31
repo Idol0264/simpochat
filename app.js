@@ -32851,7 +32851,11 @@ function simpoPrompt(message, defaultValue = "") {
     if (hasOpenModal) {
 
       modalRoot.innerHTML = "";
-
+       
+       // A Back press used to close an editor
+       // must never count as a Home exit press.
+       window.simpoChatLastHomeBackPress = 0;
+       
       // Restore a history entry for the current screen.
       window.history.pushState(
         state.screen === "home"
