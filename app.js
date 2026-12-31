@@ -25982,11 +25982,33 @@ case "group-profile":
     break;
 
 
-    case "back":
+case "back":
 
-      goBack();
+  // Close a modal directly without changing screens.
+  if (
+    typeof modalRoot !== "undefined" &&
+    modalRoot.innerHTML.trim()
+  ) {
 
-      break;
+    goBack();
+
+  } else if (
+    Array.isArray(
+      window.simpoChatNavigationStack
+    ) &&
+    window.simpoChatNavigationStack.length > 1
+  ) {
+
+    // Let the browser Back event restore the previous screen.
+    window.history.back();
+
+  } else {
+
+    goBack();
+
+  }
+
+  break;
 
 
     /* ================================
