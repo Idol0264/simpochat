@@ -12017,14 +12017,27 @@ async function renderTemporaryChat(
     hue: 210
   };
 
-  const pseudoGroup = {
-    id: conversationId,
-    name: member.name,
-    members: [
-      state.currentUser,
-      member
-    ]
-  };
+const pseudoGroup = {
+  id: conversationId,
+  name: member.name,
+  members: [
+    state.currentUser,
+    member
+  ]
+};
+
+// Display only the newest messages in this temporary chat.
+const allTemporaryMessages = safeArray(
+  state.messages[conversationId]
+);
+
+const visibleMessageCount =
+  temporaryChatVisibleCounts.get(conversationId) || 4;
+
+const visibleTemporaryMessages =
+  allTemporaryMessages.slice(-visibleMessageCount);
+
+setHeader(member.name, "Temporary chat");
 
   setHeader(member.name, "Temporary chat");
 
