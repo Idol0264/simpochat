@@ -12090,15 +12090,14 @@ setHeader(member.name, "Temporary chat");
       </div>
 
       <div class="messages" id="messages">
-
-        ${
-          safeArray(state.messages[conversationId]).length
-            ? safeArray(state.messages[conversationId])
-                .map(message =>
-                  renderMessage(message, pseudoGroup)
-                )
-                .join("")
-            : `
+      ${
+         visibleTemporaryMessages.length
+         ? visibleTemporaryMessages
+         .map(message =>
+            renderMessage(message, pseudoGroup)
+             )
+         .join("")
+         : `
               <div class="empty chat-empty">
                 <div class="empty-icon">💬</div>
                 <h3>Start your conversation</h3>
