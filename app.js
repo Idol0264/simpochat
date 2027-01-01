@@ -2134,23 +2134,55 @@ function unarchiveGroup(id) {
 
 function visibleGroups() {
 
+  let groups = [];
+
   if (state.screen === "archived") {
-    return state.groups.filter(
+    groups = state.groups.filter(
       group => isArchived(group.id)
     );
-  }
 
-  if (state.screen === "starred") {
-    return state.groups.filter(
+  } else if (state.screen === "starred") {
+    groups = state.groups.filter(
       group =>
         isStarred(group.id) &&
         !isArchived(group.id)
     );
+
+  } else {
+    groups = state.groups.filter(
+      group => !isArchived(group.id)
+    );
   }
 
-  return state.groups.filter(
-    group => !isArchived(group.id)
-  );
+  const filter = state.groupReadFilter || "all";
+
+  if (filter === "unread") {
+    return groups.filter(group => {
+      const count = Number(
+        state.unseen?.[group.id] ??
+        group.unseen ??
+        group.unseenCount ??
+        0
+      );
+
+      return count > 0;
+    });
+  }
+
+  if (filter === "read") {
+    return groups.filter(group => {
+      const count = Number(
+        state.unseen?.[group.id] ??
+        group.unseen ??
+        group.unseenCount ??
+        0
+      );
+
+      return count === 0;
+    });
+  }
+
+  return groups;
 }
 
 /* ---------------------------------------------------------
