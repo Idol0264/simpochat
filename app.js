@@ -11136,26 +11136,51 @@ async function syncTemporaryChatInvites() {
 
 
 
-async function loadTemporaryChatMessages(conversationId) {
+// Track how many older messages remain on the server.
+const temporaryChatHasMore = new Map();
+
+async function loadTemporaryChatMessages(
+  conversationId,
+  options = {}
+) {
+  const pageSize = Math.min(
+    50,
+    Math.max(1, Number(options.limit) || 4)
+  );
+
+  const beforeCreatedAt =
+    options.beforeCreatedAt || "";
+
+  const request = {
+    conversation_id: conversationId,
+    limit: pageSize
+  };
+
+  if (beforeCreatedAt) {
+    request.before_created_at = beforeCreatedAt;
+  }
 
   const data = await temporaryChatRequest(
     "list_temporary_messages",
-    {
-      conversation_id: conversationId
-    }
+    request
   );
 
-  // Keep locally pending and failed messages.
-  const localMessages = safeArray(
+  // Preserve messages that are still pending or failed.
+  const existingMessages = safeArray(
     state.messages[conversationId]
-  ).filter(message =>
-    message.pending || message.failed
+  );
+
+  const localMessages = existingMessages.filter(
+    message => message.pending || message.failed
+  );
+
+  const savedMessages = existingMessages.filter(
+    message => !message.pending && !message.failed
   );
 
   const serverMessages = safeArray(
     data.messages
   ).map(message => {
-
     const contentType = message.content_type || "text";
 
     const mediaUrls = Array.isArray(message.media_urls)
@@ -11164,13 +11189,16 @@ async function loadTemporaryChatMessages(conversationId) {
 
     const documentInfo = contentType === "document"
       ? mediaUrls.find(item =>
-          item && typeof item === "object" && item.url
+          item &&
+          typeof item === "object" &&
+          item.url
         ) || null
       : null;
 
-   return {
+    return {
       id: message.id,
-      clientMessageId: message.client_message_id || null,
+      clientMessageId:
+        message.client_message_id || null,
       member: message.sender_id,
       sender: message.sender || null,
       text: message.body || message.text || "",
@@ -11199,23 +11227,73 @@ async function loadTemporaryChatMessages(conversationId) {
       durationSeconds: message.duration_seconds || 0,
       createdAt: message.created_at,
       replyTo: message.reply_to || null,
-      read: true
+      read: true,
+      pending: false,
+      failed: false
     };
-
   });
 
-  // Combine server messages with unsent local messages.
-  state.messages[conversationId] = [
+  // Merge the new page with older messages already cached locally.
+  const combinedMessages = [
+    ...savedMessages,
     ...serverMessages,
-    ...localMessages.filter(local =>
-      !serverMessages.some(server =>
-         server.id === local.id ||
-         server.clientMessageId === local.id
-      )
-    )
-  ].sort((a, b) =>
-    new Date(a.createdAt) - new Date(b.createdAt)
+    ...localMessages
+  ];
+
+  const mergedMessages = [];
+
+  for (const message of combinedMessages) {
+    const duplicateIndex = mergedMessages.findIndex(
+      existing =>
+        existing.id === message.id ||
+        (
+          message.clientMessageId &&
+          (
+            existing.id === message.clientMessageId ||
+            existing.clientMessageId === message.clientMessageId
+          )
+        ) ||
+        (
+          existing.clientMessageId &&
+          existing.clientMessageId === message.id
+        )
+    );
+
+    if (duplicateIndex === -1) {
+      mergedMessages.push(message);
+      continue;
+    }
+
+    const existing = mergedMessages[duplicateIndex];
+
+    // A confirmed server message replaces its local pending copy.
+    if (
+      !message.pending &&
+      !message.failed &&
+      (existing.pending || existing.failed)
+    ) {
+      mergedMessages[duplicateIndex] = message;
+    }
+  }
+
+  mergedMessages.sort(
+    (a, b) =>
+      new Date(a.createdAt) - new Date(b.createdAt)
   );
+
+  state.messages[conversationId] = mergedMessages;
+
+  // Do not let a background newest-page refresh overwrite
+  // the older-page status already established by scrolling.
+  if (
+    beforeCreatedAt ||
+    !temporaryChatHasMore.has(conversationId)
+  ) {
+    temporaryChatHasMore.set(
+      conversationId,
+      Boolean(data.has_more)
+    );
+  }
 
   saveState();
 
