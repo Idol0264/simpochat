@@ -2610,7 +2610,9 @@ function renderHome() {
     visibleGroups();
 
   screen.innerHTML = `
-  
+
+    ${renderGroupReadFilters()}
+
     ${
       groups.length
         ? `
