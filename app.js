@@ -2154,8 +2154,8 @@ function visibleGroups() {
     );
   }
 
-  const filter = state.groupReadFilter || "all";
-
+  const filter = state.groupReadFilter || "unread";
+   
   if (filter === "unread") {
     return groups.filter(group => {
       const count = Number(
