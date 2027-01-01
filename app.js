@@ -12161,8 +12161,6 @@ const visibleTemporaryMessages =
 
 setHeader(member.name, "Temporary chat");
 
-  setHeader(member.name, "Temporary chat");
-
   screen.innerHTML = `
     <div class="chat-screen temporary-private-chat">
 
