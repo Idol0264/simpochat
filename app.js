@@ -2660,6 +2660,8 @@ function renderGroupCollection(
 
   screen.innerHTML = `
 
+    ${renderGroupReadFilters()}
+
     ${
       groups.length
         ? `
