@@ -11304,6 +11304,126 @@ async function loadTemporaryChatMessages(
   return state.messages[conversationId];
 }
 
+
+// Load four older messages when the user scrolls upward.
+async function loadOlderTemporaryChatMessages(
+  conversationId,
+  messagesBox
+) {
+  if (
+    state.screen !== "temporary-chat" ||
+    state.selectedTemporaryChatId !== conversationId ||
+    temporaryChatOlderLoadInFlight.has(conversationId)
+  ) {
+    return;
+  }
+
+  const allMessages = safeArray(
+    state.messages[conversationId]
+  );
+
+  const visibleCount =
+    temporaryChatVisibleCounts.get(conversationId) || 4;
+
+  // Reveal older messages already stored in the local cache first.
+  if (allMessages.length > visibleCount) {
+    const oldHeight = messagesBox.scrollHeight;
+
+    temporaryChatVisibleCounts.set(
+      conversationId,
+      Math.min(allMessages.length, visibleCount + 4)
+    );
+
+    renderTemporaryChat(conversationId, {
+      skipLoad: true,
+      autoScroll: false,
+      preserveScroll: true
+    });
+
+    requestAnimationFrame(() => {
+      const updatedBox =
+        document.querySelector("#messages");
+
+      if (updatedBox) {
+        updatedBox.scrollTop +=
+          updatedBox.scrollHeight - oldHeight;
+      }
+    });
+
+    return;
+  }
+
+  // Nothing older remains on the server.
+  if (temporaryChatHasMore.get(conversationId) !== true) {
+    return;
+  }
+
+  const oldestMessage = allMessages[0];
+
+  if (!oldestMessage?.createdAt) {
+    return;
+  }
+
+  temporaryChatOlderLoadInFlight.add(conversationId);
+
+  const oldHeight = messagesBox.scrollHeight;
+
+  try {
+    await loadTemporaryChatMessages(conversationId, {
+      limit: 4,
+      beforeCreatedAt: oldestMessage.createdAt
+    });
+
+    if (
+      state.screen !== "temporary-chat" ||
+      state.selectedTemporaryChatId !== conversationId
+    ) {
+      return;
+    }
+
+    const updatedMessages = safeArray(
+      state.messages[conversationId]
+    );
+
+    const currentVisibleCount =
+      temporaryChatVisibleCounts.get(conversationId) || 4;
+
+    // Reveal the newly loaded older messages.
+    temporaryChatVisibleCounts.set(
+      conversationId,
+      Math.min(
+        updatedMessages.length,
+        currentVisibleCount + 4
+      )
+    );
+
+    renderTemporaryChat(conversationId, {
+      skipLoad: true,
+      autoScroll: false,
+      preserveScroll: true
+    });
+
+    requestAnimationFrame(() => {
+      const updatedBox =
+        document.querySelector("#messages");
+
+      if (updatedBox) {
+        updatedBox.scrollTop +=
+          updatedBox.scrollHeight - oldHeight;
+      }
+    });
+
+  } catch (error) {
+    console.warn(
+      "Could not load older temporary messages:",
+      error
+    );
+  } finally {
+    temporaryChatOlderLoadInFlight.delete(conversationId);
+  }
+}
+
+
 let temporaryChatSyncTimer = null;
 let temporaryChatSyncInFlight = false;
 
