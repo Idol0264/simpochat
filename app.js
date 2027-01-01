@@ -24621,11 +24621,17 @@ if (
   // Save the inbox before opening the conversation.
   trackSimpoChatScreenNavigation();
 
-  state.selectedTemporaryChatId =
-    target.dataset.tempChatId;
+state.selectedTemporaryChatId =
+  target.dataset.tempChatId;
 
-  state.screen =
-    "temporary-chat";
+// Start every opening at the newest four messages.
+temporaryChatVisibleCounts.set(
+  state.selectedTemporaryChatId,
+  4
+);
+
+state.screen =
+  "temporary-chat";
 
   saveState();
 
