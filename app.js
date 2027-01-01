@@ -24981,6 +24981,18 @@ async function handleAction(
   break;
 
         
+    case "group-read-filter":
+
+      state.groupReadFilter =
+        actionTarget.dataset.filter || "all";
+
+      saveState();
+
+      render();
+
+      break;
+
+        
 case "accept-temporary-invite":
 
   await acceptTemporaryChatInvite(
