@@ -11138,6 +11138,8 @@ async function syncTemporaryChatInvites() {
 
 // Track how many older messages remain on the server.
 const temporaryChatHasMore = new Map();
+// Show only the newest four messages when a temporary chat opens.
+const temporaryChatVisibleCounts = new Map();
 
 async function loadTemporaryChatMessages(
   conversationId,
