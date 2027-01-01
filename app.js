@@ -12332,10 +12332,30 @@ setHeader(member.name, "Temporary chat");
   attachMediaImageViewer();
   initializeSimpoAudioPlayers();
 
-const messagesBox =   
+const messagesBox =
   document.querySelector("#messages");
-   
+
 bindTemporaryChatScrollButton(conversationId);
+
+// Load older messages when the user reaches the top.
+if (messagesBox) {
+  messagesBox.addEventListener(
+    "scroll",
+    () => {
+      if (
+        messagesBox.scrollTop <= 80 &&
+        state.screen === "temporary-chat" &&
+        state.selectedTemporaryChatId === conversationId
+      ) {
+        loadOlderTemporaryChatMessages(
+          conversationId,
+          messagesBox
+        );
+      }
+    },
+    { passive: true }
+  );
+}
    
 if (messagesBox && autoScroll) {
 
