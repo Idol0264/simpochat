@@ -2188,19 +2188,12 @@ function visibleGroups() {
 function renderGroupReadFilters() {
 
   const activeFilter =
-    state.groupReadFilter || "all";
+    state.groupReadFilter || "unread";
 
   return `
     <div class="group-read-filters"
          role="group"
          aria-label="Group read status">
-
-      <button
-        class="${activeFilter === "all" ? "active" : ""}"
-        data-action="group-read-filter"
-        data-filter="all">
-        All
-      </button>
 
       <button
         class="${activeFilter === "unread" ? "active" : ""}"
@@ -2214,6 +2207,13 @@ function renderGroupReadFilters() {
         data-action="group-read-filter"
         data-filter="read">
         Read
+      </button>
+
+      <button
+        class="${activeFilter === "all" ? "active" : ""}"
+        data-action="group-read-filter"
+        data-filter="all">
+        All
       </button>
 
     </div>
