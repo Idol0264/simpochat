@@ -2185,6 +2185,42 @@ function visibleGroups() {
   return groups;
 }
 
+function renderGroupReadFilters() {
+
+  const activeFilter =
+    state.groupReadFilter || "all";
+
+  return `
+    <div class="group-read-filters"
+         role="group"
+         aria-label="Group read status">
+
+      <button
+        class="${activeFilter === "all" ? "active" : ""}"
+        data-action="group-read-filter"
+        data-filter="all">
+        All
+      </button>
+
+      <button
+        class="${activeFilter === "unread" ? "active" : ""}"
+        data-action="group-read-filter"
+        data-filter="unread">
+        Unread
+      </button>
+
+      <button
+        class="${activeFilter === "read" ? "active" : ""}"
+        data-action="group-read-filter"
+        data-filter="read">
+        Read
+      </button>
+
+    </div>
+  `;
+}
+
+
 /* ---------------------------------------------------------
    REMOVE EXPIRED DATA
    Everything disappears after 2 days.
