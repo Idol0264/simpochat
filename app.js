@@ -11140,6 +11140,8 @@ async function syncTemporaryChatInvites() {
 const temporaryChatHasMore = new Map();
 // Show only the newest four messages when a temporary chat opens.
 const temporaryChatVisibleCounts = new Map();
+// Prevent multiple older-message requests for the same chat.
+const temporaryChatOlderLoadInFlight = new Set();
 
 async function loadTemporaryChatMessages(
   conversationId,
